@@ -1,5 +1,6 @@
 const grid=document.querySelector('#movieGrid'),featured=document.querySelector('#featuredGrid'),empty=document.querySelector('#emptyState');
-let movies=[],filter='all',query='',currentPage=1;\nconst pageSize=12;
+let movies=[],filter='all',query='',currentPage=1;
+const pageSize=12;
 const slugify=s=>String(s||'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function match(m){const words=(m.title+' '+m.categories.join(' ')+' '+m.description).toLowerCase(),cat=slugify(filter);return(filter==='all'||m.categories.some(c=>slugify(c)===cat)||words.includes(cat.replace(/-/g,' ')))&&(!query||words.includes(query))}
