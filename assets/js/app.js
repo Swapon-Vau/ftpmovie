@@ -11,8 +11,18 @@ function renderHeroMovies(){const box=document.querySelector('#heroMovies');if(!
 function renderFeatured(){featured.innerHTML=movies.slice(0,4).map(m=>'<a class="feature-card" href="/post.html?slug='+encodeURIComponent(m.slug)+'">'+(m.thumbnail?'<img class="feature-image" loading="lazy" src="'+esc(m.thumbnail)+'" alt="'+esc(m.title)+' poster">':'')+'<span class="tag">✦ '+esc(m.categories[0]||'FEATURED')+'</span><h3>'+esc(m.title)+'</h3><p>'+new Date(m.published).getFullYear()+' / '+esc(m.categories.join(' · '))+'</p></a>').join('')}
 document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-filter]').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');filter=b.dataset.filter;currentPage=1;render()}));
 const searchInput=document.querySelector('#searchInput');
-function runSearch(value){query=normalizeSearch(value);currentPage=1;render()}
-if(searchInput){searchInput.addEventListener('input',()=>runSearch(searchInput.value));searchInput.addEventListener('search',()=>runSearch(searchInput.value));searchInput.addEventListener('keyup',()=>runSearch(searchInput.value));}
+const liveBox=document.querySelector('#liveSearchResults');
+function renderLiveResults(value){
+ const term=normalizeSearch(value);
+ if(!liveBox)return;
+ if(term.length<1){liveBox.hidden=true;liveBox.innerHTML='';return}
+ const found=movies.filter(m=>normalizeSearch([m.title,...(m.categories||[]),m.description,m.slug].join(' ')).includes(term)).slice(0,8);
+ liveBox.innerHTML=found.length?found.map(m=>'<a class="live-result" href="/post.html?slug='+encodeURIComponent(m.slug)+'">'+(m.thumbnail?'<img src="'+esc(m.thumbnail)+'" alt="">':'<span class="live-result-placeholder">F</span>')+'<span class="live-result-info"><strong>'+esc(m.title)+'</strong><small>'+esc((m.categories||[]).join(' · '))+'</small></span><span class="live-result-arrow">↗</span></a>').join(''):'<div class="live-no-result">No matching movies found.</div>';
+ liveBox.hidden=false;
+}
+function runSearch(value){query=normalizeSearch(value);currentPage=1;renderLiveResults(value);render()}
+if(searchInput){searchInput.addEventListener('input',()=>runSearch(searchInput.value));searchInput.addEventListener('search',()=>runSearch(searchInput.value));searchInput.addEventListener('keyup',()=>runSearch(searchInput.value));searchInput.addEventListener('focus',()=>{if(searchInput.value.trim())renderLiveResults(searchInput.value)});searchInput.addEventListener('keydown',e=>{if(e.key==='Escape'){liveBox.hidden=true;searchInput.blur()}});}
+document.addEventListener('click',e=>{if(liveBox&&!e.target.closest('#searchForm')&&!e.target.closest('#liveSearchResults'))liveBox.hidden=true;});
 document.querySelector('#searchForm').addEventListener('submit',e=>{e.preventDefault();runSearch(searchInput.value);document.querySelector('#latest').scrollIntoView({behavior:'smooth'})});
 document.querySelector('#pagination').addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(!b||b.disabled)return;currentPage=Number(b.dataset.page);render();document.querySelector('#latest').scrollIntoView({behavior:'smooth',block:'start'})});
 document.querySelector('#menuToggle').addEventListener('click',()=>{const n=document.querySelector('#mainNav'),o=n.classList.toggle('open');document.querySelector('#menuToggle').setAttribute('aria-expanded',String(o))});
