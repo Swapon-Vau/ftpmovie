@@ -1,85 +1,34 @@
-const COOKIE_NAME = "ftpmovie_vid";
-const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
-const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,199}$/i;
-
-function json(data, status = 200, extraHeaders = {}) {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...extraHeaders }
-  });
-}
-
-function getCookie(request, name) {
-  const header = request.headers.get("Cookie") || "";
-  for (const part of header.split(";")) {
-    const index = part.indexOf("=");
-    if (index < 0) continue;
-    if (part.slice(0, index).trim() === name) return part.slice(index + 1).trim();
-  }
-  return null;
-}
-
-function newVisitorId() {
-  const bytes = new Uint8Array(32);
-  crypto.getRandomValues(bytes);
-  return Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
-}
-
-async function hashVisitorId(value) {
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
-  return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
-}
-
-async function handleViews(request, env, slug) {
-  if (!SLUG_RE.test(slug)) return json({ error: "Invalid post slug" }, 400);
-  if (request.method !== "GET" && request.method !== "POST") {
-    return json({ error: "Method not allowed" }, 405, { allow: "GET, POST" });
-  }
-
-  if (request.method === "GET") {
-    const row = await env.DB.prepare("SELECT views FROM post_views WHERE slug = ?").bind(slug).first();
-    return json({ views: row?.views || 0, counted: false });
-  }
-
-  let visitor = getCookie(request, COOKIE_NAME);
-  const needsCookie = !visitor || !/^[a-f0-9]{64}$/i.test(visitor);
-  if (needsCookie) visitor = newVisitorId();
-  const visitorHash = await hashVisitorId(visitor);
-  const now = Math.floor(Date.now() / 1000);
-
-  const result = await env.DB.prepare(`
-    INSERT INTO view_visitors (slug, visitor_id, last_viewed)
-    VALUES (?, ?, ?)
-    ON CONFLICT(slug, visitor_id) DO UPDATE SET last_viewed = excluded.last_viewed
-    WHERE view_visitors.last_viewed <= excluded.last_viewed - 86400
-  `).bind(slug, visitorHash, now).run();
-
-  const counted = (result.meta?.changes || 0) > 0;
-  if (counted) {
-    await env.DB.prepare(`
-      INSERT INTO post_views (slug, views) VALUES (?, 1)
-      ON CONFLICT(slug) DO UPDATE SET views = views + 1
-    `).bind(slug).run();
-  }
-
-  const row = await env.DB.prepare("SELECT views FROM post_views WHERE slug = ?").bind(slug).first();
-  const headers = needsCookie
-    ? { "set-cookie": `${COOKIE_NAME}=${visitor}; Path=/; Max-Age=${COOKIE_MAX_AGE}; HttpOnly; Secure; SameSite=Lax` }
-    : {};
-  return json({ views: row?.views || 0, counted }, 200, headers);
-}
-
-export default {
-  async fetch(request, env) {
-    const url = new URL(request.url);
-    if (url.pathname.startsWith("/api/views/")) {
-      const slug = decodeURIComponent(url.pathname.slice("/api/views/".length));
-      try {
-        return await handleViews(request, env, slug);
-      } catch (error) {
-        return json({ error: "View counter temporarily unavailable" }, 503);
-      }
-    }
-    return env.ASSETS.fetch(request);
-  }
-};
+const COOKIE_NAME="ftpmovie_vid",ADMIN_COOKIE="ftpmovie_admin",COOKIE_MAX_AGE=31536000,SESSION_AGE=60*60*8;
+const SLUG_RE=/^[a-z0-9][a-z0-9-]{0,199}$/i;
+function json(data,status=200,headers={}){return new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store",...headers}})}
+function cookie(req,name){for(const p of (req.headers.get("Cookie")||"").split(";")){const i=p.indexOf("=");if(i>0&&p.slice(0,i).trim()===name)return p.slice(i+1).trim()}return null}
+function randomId(){const b=new Uint8Array(32);crypto.getRandomValues(b);return [...b].map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function sha(v){const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function key(env){return crypto.subtle.importKey("raw",new TextEncoder().encode(env.ADMIN_SESSION_SECRET),{name:"HMAC",hash:"SHA-256"},false,["sign","verify"])}
+function b64(v){return btoa(unescape(encodeURIComponent(v))).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_")}
+function unb64(v){return decodeURIComponent(escape(atob(v.replace(/-/g,"+").replace(/_/g,"/"))))}
+async function makeSession(env){const payload=b64(JSON.stringify({exp:Date.now()+SESSION_AGE*1000,nonce:randomId()}));const sig=new Uint8Array(await crypto.subtle.sign("HMAC",await key(env),new TextEncoder().encode(payload)));return payload+"."+b64(String.fromCharCode(...sig))}
+async function validAdmin(req,env){try{if(!env.ADMIN_SESSION_SECRET)return false;const t=cookie(req,ADMIN_COOKIE);if(!t)return false;const [p,s]=t.split(".");const sig=Uint8Array.from(unb64(s),c=>c.charCodeAt(0));if(!await crypto.subtle.verify("HMAC",await key(env),sig,new TextEncoder().encode(p)))return false;return JSON.parse(unb64(p)).exp>Date.now()}catch{return false}}
+function sameOrigin(req){const o=req.headers.get("Origin");return !o||o===new URL(req.url).origin}
+async function initDB(env){await env.DB.batch([
+env.DB.prepare("CREATE TABLE IF NOT EXISTS posts (slug TEXT PRIMARY KEY,title TEXT NOT NULL,published TEXT NOT NULL,updated TEXT,categories TEXT NOT NULL DEFAULT '[]',description TEXT NOT NULL DEFAULT '',thumbnail TEXT NOT NULL DEFAULT '',content TEXT NOT NULL DEFAULT '',status TEXT NOT NULL DEFAULT 'published',created_at TEXT NOT NULL,updated_at TEXT NOT NULL)"),
+env.DB.prepare("CREATE TABLE IF NOT EXISTS site_settings (key TEXT PRIMARY KEY,value TEXT NOT NULL,updated_at TEXT NOT NULL)"),
+env.DB.prepare("CREATE TABLE IF NOT EXISTS admin_events (id INTEGER PRIMARY KEY AUTOINCREMENT,event TEXT NOT NULL,created_at TEXT NOT NULL,detail TEXT NOT NULL DEFAULT '')")
+])}
+async function migrateLegacy(env){const marker=await env.DB.prepare("SELECT value FROM site_settings WHERE key='legacy_import_v1'").first();if(marker)return;const existing=await env.DB.prepare("SELECT COUNT(*) AS n FROM posts").first();if(existing.n>0){await env.DB.prepare("INSERT OR REPLACE INTO site_settings(key,value,updated_at) VALUES('legacy_import_v1','existing-data-preserved',?)").bind(new Date().toISOString()).run();return}
+const res=await env.ASSETS.fetch(new URL("/data/posts.json", "https://assets.local"));if(!res.ok)throw new Error("Legacy posts file unavailable");const posts=await res.json();for(let i=0;i<posts.length;i+=20){const batch=posts.slice(i,i+20).map(p=>env.DB.prepare("INSERT OR IGNORE INTO posts(slug,title,published,updated,categories,description,thumbnail,content,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)").bind(p.slug,p.title||"Untitled",p.published||new Date().toISOString(),p.updated||null,JSON.stringify(p.categories||[]),p.description||"",p.thumbnail||"",p.content||"","published",new Date().toISOString(),p.updated||p.published||new Date().toISOString()));await env.DB.batch(batch)}
+await env.DB.prepare("INSERT OR REPLACE INTO site_settings(key,value,updated_at) VALUES('legacy_import_v1',?,?)").bind(String(posts.length),new Date().toISOString()).run()}
+async function adminApi(req,env,url){if(!env.ADMIN_PASSWORD||!env.ADMIN_SESSION_SECRET)return json({error:"Admin secrets are not configured in Cloudflare."},503);
+if(req.method==="POST"&&!sameOrigin(req))return json({error:"Invalid request origin"},403);
+if(url.pathname==="/api/admin/login"&&req.method==="POST"){const body=await req.json().catch(()=>({}));if(typeof body.password!=="string"||body.password.length>200)return json({error:"Invalid credentials"},401);const [a,b]=await Promise.all([sha(body.password),sha(env.ADMIN_PASSWORD)]);if(a!==b){await env.DB.prepare("INSERT INTO admin_events(event,created_at,detail) VALUES('login_failed',?,?)").bind(new Date().toISOString(),"").run();return json({error:"Password incorrect"},401)}const token=await makeSession(env);await env.DB.prepare("INSERT INTO admin_events(event,created_at,detail) VALUES('login_success',?,?)").bind(new Date().toISOString(),"").run();return json({ok:true},200,{"set-cookie":ADMIN_COOKIE+"="+token+"; Path=/; Max-Age="+SESSION_AGE+"; HttpOnly; Secure; SameSite=Strict"})}
+if(url.pathname==="/api/admin/logout"&&req.method==="POST")return json({ok:true},200,{"set-cookie":ADMIN_COOKIE+"=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict"});
+if(!await validAdmin(req,env))return json({error:"Unauthorized"},401);
+await initDB(env);await migrateLegacy(env);
+if(url.pathname==="/api/admin/me")return json({ok:true});
+if(url.pathname==="/api/admin/dashboard"){const [posts,views,recent]=await Promise.all([env.DB.prepare("SELECT COUNT(*) n FROM posts WHERE status='published'").first(),env.DB.prepare("SELECT COALESCE(SUM(views),0) n FROM post_views").first(),env.DB.prepare("SELECT slug,title,published FROM posts ORDER BY published DESC LIMIT 5").all()]);return json({posts:posts.n,views:views.n,recent:recent.results})}
+if(url.pathname==="/api/admin/posts"&&req.method==="GET"){const q="%"+(url.searchParams.get("q")||"").slice(0,100)+"%";const rows=await env.DB.prepare("SELECT slug,title,published,updated,categories,description,thumbnail,status FROM posts WHERE title LIKE ? ORDER BY published DESC LIMIT 200").bind(q).all();return json({posts:rows.results.map(p=>({...p,categories:JSON.parse(p.categories||"[]")}))})}
+if(url.pathname==="/api/admin/posts"&&req.method==="POST"){const p=await req.json();if(!p.title?.trim()||!p.slug||!SLUG_RE.test(p.slug))return json({error:"Title and valid slug are required"},400);const now=new Date().toISOString();await env.DB.prepare("INSERT INTO posts(slug,title,published,updated,categories,description,thumbnail,content,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)").bind(p.slug,p.title.trim(),p.published||now,now,JSON.stringify(p.categories||[]),p.description||"",p.thumbnail||"",p.content||"",p.status==="draft"?"draft":"published",now,now).run();return json({ok:true,slug:p.slug},201)}
+const m=url.pathname.match(/^\/api\/admin\/posts\/([a-z0-9-]+)$/i);if(m){const slug=m[1];if(req.method==="GET"){const p=await env.DB.prepare("SELECT * FROM posts WHERE slug=?").bind(slug).first();return p?json({...p,categories:JSON.parse(p.categories||"[]")}):json({error:"Not found"},404)}if(req.method==="PUT"){const p=await req.json();if(!p.title?.trim())return json({error:"Title required"},400);await env.DB.prepare("UPDATE posts SET title=?,description=?,thumbnail=?,content=?,categories=?,status=?,updated=?,updated_at=? WHERE slug=?").bind(p.title.trim(),p.description||"",p.thumbnail||"",p.content||"",JSON.stringify(p.categories||[]),p.status==="draft"?"draft":"published",new Date().toISOString(),new Date().toISOString(),slug).run();return json({ok:true})}if(req.method==="DELETE"){await env.DB.batch([env.DB.prepare("DELETE FROM posts WHERE slug=?").bind(slug),env.DB.prepare("DELETE FROM post_views WHERE slug=?").bind(slug),env.DB.prepare("DELETE FROM view_visitors WHERE slug=?").bind(slug)]);return json({ok:true})}}
+return json({error:"Not found"},404)}
+async function handleViews(req,env,slug){if(!SLUG_RE.test(slug))return json({error:"Invalid post slug"},400);if(req.method==="GET"){const r=await env.DB.prepare("SELECT views FROM post_views WHERE slug=?").bind(slug).first();return json({views:r?.views||0,counted:false})}if(req.method!=="POST")return json({error:"Method not allowed"},405,{allow:"GET, POST"});let visitor=cookie(req,COOKIE_NAME),fresh=!visitor||!/^[a-f0-9]{64}$/i.test(visitor);if(fresh)visitor=randomId();const hash=await sha(visitor),now=Math.floor(Date.now()/1000);const r=await env.DB.prepare("INSERT INTO view_visitors(slug,visitor_id,last_viewed) VALUES(?,?,?) ON CONFLICT(slug,visitor_id) DO UPDATE SET last_viewed=excluded.last_viewed WHERE view_visitors.last_viewed<=excluded.last_viewed-86400").bind(slug,hash,now).run();if((r.meta?.changes||0)>0)await env.DB.prepare("INSERT INTO post_views(slug,views) VALUES(?,1) ON CONFLICT(slug) DO UPDATE SET views=views+1").bind(slug).run();const row=await env.DB.prepare("SELECT views FROM post_views WHERE slug=?").bind(slug).first();return json({views:row?.views||0,counted:(r.meta?.changes||0)>0},200,fresh?{"set-cookie":COOKIE_NAME+"="+visitor+"; Path=/; Max-Age="+COOKIE_MAX_AGE+"; HttpOnly; Secure; SameSite=Lax"}:{})}
+export default{async fetch(req,env){const url=new URL(req.url);try{if(url.pathname.startsWith("/api/views/"))return await handleViews(req,env,decodeURIComponent(url.pathname.slice(11)));if(url.pathname.startsWith("/api/admin/"))return await adminApi(req,env,url);if(url.pathname==="/admin")return Response.redirect(new URL("/admin/",url),302);return env.ASSETS.fetch(req)}catch(e){return json({error:"Server error",detail:env.ENVIRONMENT==="development"?String(e):undefined},500)}}};
