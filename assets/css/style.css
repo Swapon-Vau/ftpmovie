@@ -24,3 +24,18 @@ body{background:radial-gradient(ellipse at 12% 8%,rgba(139,92,246,.13),transpare
 .primary-btn,.search-box button{background:linear-gradient(110deg,#8b6be8,#d65caa 72%,#bd78c8);box-shadow:0 9px 26px rgba(161,91,214,.28)}
 .site-footer{background:rgba(10,7,18,.88);border-top:1px solid rgba(226,205,255,.12)}
 @media(max-width:760px){.feature-card{min-height:175px}.feature-card:first-child{min-height:195px}.feature-card h3{font-size:17px}.feature-card .tag{font-size:8px}.feature-card p{font-size:10px}}
+
+/* Real latest movie posters in the hero */
+.hero-movies{position:absolute;z-index:1;right:max(calc((100vw - var(--max))/2 + 24px),5%);top:68px;width:410px;height:360px;display:flex;align-items:center;justify-content:center;perspective:900px}
+.hero-movie{position:absolute;width:174px;height:258px;overflow:hidden;border-radius:14px;border:1px solid rgba(255,255,255,.32);background:#211832;box-shadow:0 24px 65px #0009;transition:transform .35s,box-shadow .35s}
+.hero-movie img{width:100%;height:100%;object-fit:cover;display:block}
+.hero-movie:after{content:'';position:absolute;inset:35% 0 0;background:linear-gradient(transparent,rgba(10,7,18,.95))}
+.hero-movie-title{position:absolute;z-index:1;left:10px;right:10px;bottom:11px;font-size:13px;font-weight:700;line-height:1.25;text-shadow:0 2px 8px #000}
+.hero-movie-1{left:12px;top:56px;transform:rotate(-13deg) scale(.88)}
+.hero-movie-2{left:118px;top:22px;z-index:2;transform:rotate(0deg)}
+.hero-movie-3{right:0;top:62px;transform:rotate(13deg) scale(.88)}
+.hero-movies:hover .hero-movie-1{transform:translateX(-12px) rotate(-17deg) scale(.9)}
+.hero-movies:hover .hero-movie-2{transform:translateY(-8px) scale(1.03)}
+.hero-movies:hover .hero-movie-3{transform:translateX(12px) rotate(17deg) scale(.9)}
+.hero-fallback{display:grid;place-items:center;height:100%;font-size:90px;color:#ffffff35}
+@media(max-width:760px){.hero-movies{right:-128px;top:104px;transform:scale(.68);transform-origin:right top;opacity:.48;pointer-events:none}.hero-content{z-index:3}}
