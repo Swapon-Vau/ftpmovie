@@ -58,8 +58,7 @@ document.querySelector('#menuToggle').addEventListener('click',()=>{const n=docu
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const slug=new URLSearchParams(location.search).get('slug');
 if(!slug){document.querySelector('#postRoot').innerHTML='<div class="post-card post-error">No movie selected. <a href="/">Return to homepage</a></div>'}
-else fetch('/data/posts.json').then(r=>{if(!r.ok)throw new Error('Could not load post data');return r.json()}).then(posts=>{
- const p=posts.find(x=>x.slug===slug);if(!p)throw new Error('Movie review not found');
+else fetch('/api/posts/'+encodeURIComponent(slug)).then(r=>{if(!r.ok)throw new Error('Movie review not found');return r.json()}).then(p=>{
  document.title=p.title+' — FtpMovie';
  document.querySelector('meta[name="description"]').content=p.description||('Read the '+p.title+' movie review on FtpMovie.');
  const canonical='https://ftpmovie.top/post.html?slug='+encodeURIComponent(p.slug);
