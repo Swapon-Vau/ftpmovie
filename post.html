@@ -4,12 +4,20 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Movie Review — FtpMovie</title><meta name="description" content="Read movie reviews on FtpMovie.">
 <meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="https://ftpmovie.top/post.html">
-<meta name="theme-color" content="#100b1d"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#100b1d"><link rel="icon" href="https://raw.githubusercontent.com/Swapon-Vau/ftpmovie-backup/main/favicon.ico" sizes="any">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/style.css">
 <style>
 .post-wrap{max-width:900px;margin:46px auto;padding:0 18px}.post-card{background:#171124;border:1px solid #ffffff18;border-radius:20px;padding:clamp(20px,5vw,48px);box-shadow:0 20px 70px #0004}.post-title{font:800 clamp(30px,5vw,46px)/1.15 Outfit,sans-serif;color:#fff;margin:10px 0}.post-meta{color:#b8a9c8;margin:14px 0 22px;font-size:13px}.post-body{font:17px/1.85 'Hind Siliguri',sans-serif;color:#eee7f5;overflow-wrap:anywhere}.post-body h1,.post-body h2,.post-body h3{font-family:Outfit,sans-serif;color:#fff;line-height:1.3;margin:28px 0 12px}.post-body h1{font-size:27px}.post-body h2{font-size:24px}.post-body h3{font-size:20px}.post-body img{max-width:100%;height:auto;display:block;margin:20px auto;border-radius:12px}.post-body a{color:#c8a8ff}.post-body p{margin:0 0 16px}.post-body ul,.post-body ol{padding-left:26px}.post-tags{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.post-tags a{color:#d6c1ff;text-decoration:none;background:#8b5cf622;padding:5px 12px;border-radius:20px;font-size:12px}.post-ad{text-align:center;border:1px dashed #ffffff30;padding:18px;color:#a99db8;font-size:11px;letter-spacing:2px;margin:25px 0}.post-back{display:inline-block;margin-bottom:18px;color:#d5c2f9;text-decoration:none}.post-error{padding:50px;text-align:center;color:#eee}.post-error a{color:#c8a8ff}
+.post-poster{margin:0 auto 24px;max-width:720px;border-radius:18px;overflow:hidden;border:1px solid #ffffff24;box-shadow:0 22px 60px #0008;background:#100b1d}
+.post-poster img{display:block;width:100%;max-height:780px;object-fit:contain;margin:0}
+.watch-panel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 24px;padding:14px;border:1px solid #ffffff2b;border-radius:18px;background:linear-gradient(135deg,#a78bfa20,#f472b620 55%,#f6c76b18);box-shadow:0 12px 38px #0005;backdrop-filter:blur(18px)}
+.watch-option{min-width:0;padding:17px 12px;border:1px solid #ffffff24;border-radius:13px;text-align:center;background:linear-gradient(145deg,#ffffff12,#ffffff05);box-shadow:inset 0 1px #ffffff16}
+.watch-option:nth-child(1){border-color:#a78bfa70}.watch-option:nth-child(2){border-color:#f472b670}.watch-option:nth-child(3){border-color:#f6c76b70}
+.watch-icon{font-size:25px;line-height:1.2;margin-bottom:8px}.watch-option h2{font:700 15px/1.3 Outfit,sans-serif;color:#fff;margin:0 0 7px}.watch-option p{font:12px/1.5 'Hind Siliguri',sans-serif;color:#c9bfd6;margin:0}
+.watch-option .watch-status{display:inline-block;margin-top:11px;padding:5px 10px;border-radius:30px;background:#ffffff12;color:#d7c9ea;font:600 10px Outfit;letter-spacing:.2px}
+@media(max-width:600px){.watch-panel{grid-template-columns:1fr;gap:9px;padding:10px}.watch-option{display:grid;grid-template-columns:34px 1fr;column-gap:10px;text-align:left;padding:13px}.watch-icon{grid-row:span 2;margin:0;font-size:23px}.watch-option h2{font-size:14px}.watch-option p{font-size:12px}.watch-option .watch-status{grid-column:2;justify-self:start;margin-top:7px}}
 @media(max-width:600px){.post-wrap{margin:24px auto;padding:0 12px}.post-card{padding:20px 16px}.post-body{font-size:16px}}
 </style>
 </head>
@@ -32,8 +40,14 @@ else fetch('/data/posts.json').then(r=>{if(!r.ok)throw new Error('Could not load
  document.querySelector('link[rel="canonical"]').href=canonical;
  const og=document.createElement('meta');og.setAttribute('property','og:title');og.content=p.title;document.head.appendChild(og);
  const tags=p.categories.map(c=>'<a href="/?category='+encodeURIComponent(c.toLowerCase().replace(/\s+/g,'-'))+'">'+esc(c)+'</a>').join('');
- const body=p.content.replace(/<h1\b/gi,'<h2').replace(/<\/h1>/gi,'</h2>');
- document.querySelector('#postRoot').innerHTML='<a class="post-back" href="/">← Back to FtpMovie</a><article class="post-card"><div class="eyebrow">MOVIE REVIEW</div><h1 class="post-title">'+esc(p.title)+'</h1><div class="post-meta">Published '+new Date(p.published).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})+' · FtpMovie</div><div class="post-tags">'+tags+'</div><div class="post-ad">ADVERTISEMENT</div><div class="post-body">'+body+'</div><div class="post-ad">ADVERTISEMENT</div></article>';
+ const parsed=new DOMParser().parseFromString(p.content||'','text/html');
+ const firstImage=parsed.querySelector('img');
+ const posterSrc=firstImage?.getAttribute('src')||'';
+ if(firstImage){const imageBlock=firstImage.closest('.separator')||firstImage.closest('a')||firstImage;imageBlock.remove()}
+ const body=parsed.body.innerHTML.replace(/<h1\\b/gi,'<h2').replace(/<\\/h1>/gi,'</h2>');
+ const poster=posterSrc?'<div class="post-poster"><img src="'+esc(posterSrc)+'" alt="'+esc(p.title)+' poster" loading="eager"></div>':'';
+ const watchPanel='<section class="watch-panel" aria-label="Movie links"><div class="watch-option"><div class="watch-icon">⬇️</div><h2>Movie Download</h2><p>Official download source only.</p><span class="watch-status">Link not available</span></div><div class="watch-option"><div class="watch-icon">▶️</div><h2>Movie Trailer</h2><p>Official trailer link or video will appear here.</p><span class="watch-status">Trailer not added</span></div><div class="watch-option"><div class="watch-icon">🎬</div><h2>Watch Full Movie</h2><p>Legal streaming availability only.</p><span class="watch-status">Streaming link not added</span></div></section>';
+ document.querySelector('#postRoot').innerHTML='<a class="post-back" href="/">← Back to FtpMovie</a>'+poster+watchPanel+'<article class="post-card"><div class="eyebrow">MOVIE REVIEW</div><h1 class="post-title">'+esc(p.title)+'</h1><div class="post-meta">Published '+new Date(p.published).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})+' · FtpMovie</div><div class="post-tags">'+tags+'</div><div class="post-ad">ADVERTISEMENT</div><div class="post-body">'+body+'</div><div class="post-ad">ADVERTISEMENT</div></article>';
 }).catch(e=>{document.querySelector('#postRoot').innerHTML='<div class="post-card post-error">'+esc(e.message)+'. <a href="/">Return to homepage</a></div>'});
 </script>
 </body></html>
