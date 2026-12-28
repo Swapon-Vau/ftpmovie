@@ -92,6 +92,7 @@ else fetch('/api/posts/'+encodeURIComponent(slug)).then(r=>{if(!r.ok)throw new E
     if(u.pathname.startsWith('/shorts/'))return 'https://www.youtube-nocookie.com/embed/'+encodeURIComponent(u.pathname.split('/')[2]||'');
     if(u.pathname.startsWith('/embed/'))return 'https://www.youtube-nocookie.com'+u.pathname;
    }
+   if((h==='filehost.net'||h==='www.filehost.net')&&/^\/e\/[a-z0-9_-]+\/?$/i.test(u.pathname))return 'https://filehost.net'+u.pathname;
    if(h==='mega.nz'||h==='www.mega.nz'){
     if(u.pathname.startsWith('/file/'))return 'https://mega.nz/embed/'+u.pathname.split('/')[2]+(u.hash||'');
     if(u.pathname.startsWith('/embed/'))return u.href;
