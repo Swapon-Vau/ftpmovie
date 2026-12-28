@@ -42,14 +42,21 @@ async function getCategories(env){const row=await env.DB.prepare("SELECT value F
 async function publicSettings(env){await initDB(env);const row=await env.DB.prepare("SELECT value FROM site_settings WHERE key='site_config'").first();let s={};try{s=JSON.parse(row?.value||"{}")}catch{}const allowed=["siteName","tagline","announcement","seoTitle","seoDescription","keywords","themeColor","accentColor","announcementEnabled","footerText"];const out={};for(const k of allowed)if(k in s)out[k]=s[k];return json(out)}
 function xmlEscape(value){return String(value??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&apos;")}
 async function sitemap(env,req){
- const assetUrl=new URL("/sitemap.xml",req.url);
- const asset=await env.ASSETS.fetch(new Request(assetUrl.toString(),{method:"GET"}));
- if(!asset.ok)throw new Error("Sitemap asset unavailable: "+asset.status);
- const headers=new Headers(asset.headers);
- headers.set("content-type","application/xml; charset=utf-8");
- headers.set("cache-control","public, max-age=300");
- headers.set("x-sitemap-source","static-asset");
- return new Response(req.method==="HEAD"?null:asset.body,{status:200,headers});
+ const base=new URL(req.url).origin;
+ try{
+  await initDB(env);
+  const result=await env.DB.prepare("SELECT slug,published,updated FROM posts WHERE status='published' ORDER BY published DESC").all();
+  const urls=[{loc:base+"/",lastmod:new Date().toISOString().slice(0,10)}];
+  for(const p of result.results||[]){
+   const raw=p.updated||p.published||"";
+   const date=raw?new Date(raw):null;
+   urls.push({loc:base+"/post.html?slug="+encodeURIComponent(p.slug),lastmod:date&&!Number.isNaN(date.getTime())?date.toISOString().slice(0,10):""});
+  }
+  const body='<?xml version="1.0" encoding="UTF-8"?>\\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\\n'+urls.map(u=>'<url><loc>'+xmlEscape(u.loc)+'</loc>'+(u.lastmod?'<lastmod>'+xmlEscape(u.lastmod)+'</lastmod>':"")+'</url>').join("\\n")+'\\n</urlset>';
+  return new Response(req.method==="HEAD"?null:body,{status:200,headers:{"content-type":"application/xml; charset=utf-8","cache-control":"public, max-age=300","x-sitemap-source":"dynamic-d1"}});
+ }catch(error){
+  return new Response("Sitemap temporarily unavailable",{status:503,headers:{"content-type":"text/plain; charset=utf-8","cache-control":"no-store"}});
+ }
 }
 async function publicPosts(req,env,url){await initDB(env);await migrateLegacy(env);if(url.pathname==="/api/posts"){const rows=await env.DB.prepare("SELECT slug,title,published,updated,categories,description,thumbnail FROM posts WHERE status='published' ORDER BY published DESC").all();return json(rows.results.map(p=>({...p,categories:JSON.parse(p.categories||"[]")})))}const slug=decodeURIComponent(url.pathname.slice("/api/posts/".length));if(!SLUG_RE.test(slug))return json({error:"Invalid slug"},400);const p=await env.DB.prepare("SELECT slug,title,published,updated,categories,description,thumbnail,content FROM posts WHERE slug=? AND status='published'").bind(slug).first();return p?json({...p,categories:JSON.parse(p.categories||"[]")}):json({error:"Post not found"},404)}
 async function handleOnline(req,env){if(req.method!=="POST")return json({error:"Method not allowed"},405,{allow:"POST"});await initDB(env);const ip=req.headers.get("CF-Connecting-IP");if(!ip)return json({online:0});const secret=env.ADMIN_SESSION_SECRET||"ftpmovie-online-v1";const ipHash=await sha(secret+":"+ip);const now=Math.floor(Date.now()/1000);await env.DB.prepare("INSERT INTO live_visitors(ip_hash,last_seen) VALUES(?,?) ON CONFLICT(ip_hash) DO UPDATE SET last_seen=excluded.last_seen").bind(ipHash,now).run();await env.DB.prepare("DELETE FROM live_visitors WHERE last_seen<?").bind(now-90).run();const row=await env.DB.prepare("SELECT COUNT(*) AS n FROM live_visitors WHERE last_seen>=?").bind(now-90).first();return json({online:Number(row?.n||0)});}
