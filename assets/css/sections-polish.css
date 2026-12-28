@@ -7,7 +7,7 @@
 .about-mark span{position:absolute;right:-5px;top:-8px;color:var(--gold);font-size:13px}
 .about-intro-card .eyebrow{margin:0 0 12px;color:#d6bfff;font-size:9px;letter-spacing:1.7px}
 .about-eyebrow-dot{width:6px;height:6px;background:#70e1b2;box-shadow:0 0 10px #70e1b2}
-.about-intro-card h2{position:relative;z-index:1;margin:0;color:#fff;font-size:clamp(29px,3.8vw,43px);line-height:1.08;letter-spacing:-1.7px;font-weight:800}
+.about-intro-card h2{position:relative;z-index:1;margin:0;color:#fff;font-size:clamp(27px,3.2vw,37px);line-height:1.1;letter-spacing:-1.4px;font-weight:800}
 .about-intro-card h2 em{font-style:normal;background:linear-gradient(90deg,var(--purple),var(--pink),var(--gold));background-clip:text;-webkit-background-clip:text;color:transparent}
 .about-card-note{display:block;margin-top:18px;color:#9f91b4;font-size:8px;letter-spacing:1.7px}
 .about-copy-card{display:flex;flex-direction:column;justify-content:center;padding:28px 30px}
@@ -37,7 +37,7 @@
 .about-strip{grid-template-columns:1fr;gap:12px;padding-top:34px;padding-bottom:38px}
 .about-intro-card{min-height:175px;padding:23px 22px}
 .about-mark{right:17px;top:15px;width:37px;height:37px;border-radius:12px;font-size:20px}
-.about-intro-card h2{font-size:34px;letter-spacing:-1.3px}
+.about-intro-card h2{font-size:29px;letter-spacing:-1.1px}
 .about-card-note{margin-top:13px;font-size:7px}
 .about-copy-card{padding:22px}
 .about-copy-card p{font-size:12px;line-height:1.7;margin:9px 0 15px}
