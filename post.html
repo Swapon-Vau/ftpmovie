@@ -135,4 +135,15 @@ else fetch('/api/posts/'+encodeURIComponent(slug)).then(r=>{if(!r.ok)throw new E
  renderWatch('download');
 }).catch(e=>{document.querySelector('#postRoot').innerHTML='<div class="post-card post-error">'+esc(e.message)+'. <a href="/">Return to homepage</a></div>'});
 </script>
+<script>
+fetch('/api/site-settings',{headers:{accept:'application/json'}}).then(r=>r.ok?r.json():{}).then(s=>{
+ if(s.seoTitle)document.title=s.seoTitle+' — '+(document.title||'FtpMovie');
+ if(s.seoDescription)document.querySelector('meta[name="description"]').content=s.seoDescription;
+ if(s.announcement!==undefined){const n=document.querySelector('.announce-copy');if(n)n.textContent=s.announcement}
+ if(s.announcementEnabled===false){const n=document.querySelector('.announcement');if(n)n.hidden=true}
+ if(s.themeColor)document.documentElement.style.setProperty('--bg',s.themeColor);
+ if(s.accentColor)document.documentElement.style.setProperty('--purple',s.accentColor);
+ if(s.adPost){document.querySelectorAll('.post-ad').forEach(slot=>{const t=document.createElement('template');t.innerHTML=s.adPost;slot.replaceChildren(t.content.cloneNode(true));slot.querySelectorAll('script').forEach(old=>{const n=document.createElement('script');for(const a of old.attributes)n.setAttribute(a.name,a.value);n.textContent=old.textContent;old.replaceWith(n)})})}
+}).catch(()=>{});
+</script>
 </body></html>
