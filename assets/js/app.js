@@ -51,8 +51,8 @@ homeDataPromise.then(data=>{movies=Array.isArray(data.posts)?data.posts:[];rende
   if(!slot||!code)return;
   const tpl=document.createElement('template');tpl.innerHTML=code;
   const keys=[...tpl.content.querySelectorAll('script[src]')].map(x=>'src:'+x.getAttribute('src')).concat([...tpl.content.querySelectorAll('[id]')].map(x=>'id:'+x.id));
-  if(keys.some(k=>mountedAdKeys.has(k))){slot.replaceChildren();slot.hidden=true;return}
-  keys.forEach(k=>mountedAdKeys.add(k));slot.hidden=false;
+  if(keys.some(k=>mountedAdKeys.has(k))){slot.replaceChildren();slot.hidden=true;slot.style.display='none';return}
+  keys.forEach(k=>mountedAdKeys.add(k));slot.hidden=false;slot.style.display='';
   slot.style.maxWidth='100%';slot.style.overflow='hidden';slot.style.boxSizing='border-box';slot.style.textAlign='center';
   slot.replaceChildren(tpl.content.cloneNode(true));
   slot.querySelectorAll('script').forEach(old=>{const s=document.createElement('script');for(const attr of old.attributes)s.setAttribute(attr.name,attr.value);s.textContent=old.textContent;old.replaceWith(s)});
