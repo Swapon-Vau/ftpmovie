@@ -71,7 +71,7 @@ homeDataPromise.then(data=>{movies=Array.isArray(data.posts)?data.posts:[];rende
  // Show a dismissible ad before opening a movie review.
  getSlotSettings().then(s=>{window.__ftpMovieAdSettings=s}).catch(()=>{window.__ftpMovieAdSettings={}});
  document.addEventListener('click',event=>{
-  const link=event.target.closest('#movieGrid a[href*="post.html"],#featuredGrid a[href*="post.html"],#heroMovies a[href*="post.html"]');
+  const link=event.target.closest('a[href*="post.html"]');
   if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
   const adSettings=window.__ftpMovieAdSettings||{};
   if(adSettings.adInterstitialEnabled===false)return;
