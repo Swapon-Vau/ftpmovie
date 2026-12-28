@@ -21,7 +21,7 @@ const res=await env.ASSETS.fetch(new URL("/data/posts.json", "https://assets.loc
 await env.DB.prepare("INSERT OR REPLACE INTO site_settings(key,value,updated_at) VALUES('legacy_import_v1',?,?)").bind(String(posts.length),new Date().toISOString()).run()}
 async function adminApi(req,env,url){if(!env.ADMIN_PASSWORD||!env.ADMIN_SESSION_SECRET)return json({error:"Admin secrets are not configured in Cloudflare."},503);
 await initDB(env);
-if(req.method==="POST"&&!sameOrigin(req))return json({error:"Invalid request origin"},403);
+if(["POST","PUT","DELETE"].includes(req.method)&&!sameOrigin(req))return json({error:"Invalid request origin"},403);
 if(url.pathname==="/api/admin/login"&&req.method==="POST"){const body=await req.json().catch(()=>({}));if(typeof body.password!=="string"||body.password.length>200)return json({error:"Invalid credentials"},401);const [a,b]=await Promise.all([sha(body.password),sha(env.ADMIN_PASSWORD)]);if(a!==b){await env.DB.prepare("INSERT INTO admin_events(event,created_at,detail) VALUES('login_failed',?,?)").bind(new Date().toISOString(),"").run();return json({error:"Password incorrect"},401)}const token=await makeSession(env);await env.DB.prepare("INSERT INTO admin_events(event,created_at,detail) VALUES('login_success',?,?)").bind(new Date().toISOString(),"").run();return json({ok:true},200,{"set-cookie":ADMIN_COOKIE+"="+token+"; Path=/; Max-Age="+SESSION_AGE+"; HttpOnly; Secure; SameSite=Strict"})}
 if(url.pathname==="/api/admin/logout"&&req.method==="POST")return json({ok:true},200,{"set-cookie":ADMIN_COOKIE+"=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict"});
 if(!await validAdmin(req,env))return json({error:"Unauthorized"},401);
