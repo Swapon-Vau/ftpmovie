@@ -40,7 +40,7 @@ function markdownToHtml(src){
   flush();out.push("<p>"+inline(s)+"</p>");
  }flush();return out.join("");
 }
-function isDirectImageUrl(value){try{const u=new URL(String(value||"").trim());return u.protocol==="https:"&&/\\.(jpe?g|png|gif|webp|avif|svg|bmp|tiff?)(?:$|[?#])/i.test(u.href)}catch{return false}}
+function isDirectImageUrl(value){try{const u=new URL(String(value||"").trim());return u.protocol==="https:"&&/\.(jpe?g|png|gif|webp|avif|svg|bmp|tiff?)(?:$|[?#])/i.test(u.href)}catch{return false}}
 contentEditor.addEventListener("paste",e=>{
  const clip=e.clipboardData;if(!clip)return;const rich=clip.getData("text/html"),plain=clip.getData("text/plain");
  if(!rich&&plain&&isDirectImageUrl(plain.trim())){e.preventDefault();const url=plain.trim().replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");document.execCommand("insertHTML",false,'<img src="'+url+'" alt="Post image" loading="lazy">');contentField.value=contentEditor.innerHTML;return}
