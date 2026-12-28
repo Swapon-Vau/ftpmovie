@@ -81,3 +81,10 @@
 .movie-poster .poster-category{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .movie-poster .poster-view-count{position:relative;left:auto;right:auto;bottom:auto;transform:none;flex:0 0 auto;min-height:23px;margin:0;padding:4px 8px;font-size:9px}
 @media(max-width:760px){.movie-poster .poster-view-count{min-height:21px;padding:4px 7px;font-size:8px}}
+
+
+/* Premium glass treatment for the category chip on each movie poster */
+.movie-poster .poster-label{inset:auto 10px 10px;padding:0;background:none;display:flex;align-items:center;justify-content:space-between;gap:7px;font-size:inherit;letter-spacing:0}
+.movie-poster .poster-category{display:inline-flex;align-items:center;min-height:25px;max-width:65%;padding:5px 9px;border:1px solid rgba(226,205,255,.34);border-radius:999px;background:linear-gradient(125deg,rgba(139,92,246,.48),rgba(48,29,69,.72) 58%,rgba(236,72,153,.28));color:#fff;font-size:9px;font-weight:800;letter-spacing:.75px;line-height:1;text-shadow:0 1px 5px rgba(0,0,0,.45);box-shadow:0 5px 15px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.22);backdrop-filter:blur(13px) saturate(160%);-webkit-backdrop-filter:blur(13px) saturate(160%)}
+.movie-poster .poster-view-count{border-color:rgba(226,205,255,.3);background:linear-gradient(125deg,rgba(53,40,82,.78),rgba(25,18,40,.76));}
+@media(max-width:760px){.movie-poster .poster-label{inset:auto 7px 7px;gap:5px}.movie-poster .poster-category{min-height:22px;padding:4px 7px;font-size:8px;letter-spacing:.5px}}
