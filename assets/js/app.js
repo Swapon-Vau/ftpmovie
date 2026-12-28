@@ -59,6 +59,33 @@ homeDataPromise.then(data=>{movies=Array.isArray(data.posts)?data.posts:[];rende
   slot.replaceChildren(frame);
  };
  document.querySelectorAll('[data-ad-slot]').forEach(slot=>mountAd(slot));
+
+ // Show a dismissible ad before opening a movie review.
+ document.addEventListener('click',event=>{
+  const link=event.target.closest('#movieGrid a[href*="post.html"],#featuredGrid a[href*="post.html"],#heroMovies a[href*="post.html"]');
+  if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();
+  const destination=link.href;
+  if(document.getElementById('movieAdGate'))return;
+  const overlay=document.createElement('div');
+  overlay.id='movieAdGate';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Advertisement before movie review');
+  overlay.style.cssText='position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(7,5,14,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)';
+  const panel=document.createElement('div');
+  panel.style.cssText='position:relative;width:min(100%,360px);min-height:326px;padding:48px 18px 18px;border:1px solid rgba(221,199,255,.3);border-radius:24px;background:linear-gradient(145deg,rgba(167,139,250,.2),rgba(244,114,182,.12) 58%,rgba(255,255,255,.06)),#171124;box-shadow:0 28px 90px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;box-sizing:border-box';
+  const close=document.createElement('button');
+  close.type='button';close.textContent='×';close.setAttribute('aria-label','Close advertisement and continue to movie');
+  close.style.cssText='position:absolute;top:10px;right:10px;width:34px;height:34px;border:1px solid rgba(255,255,255,.3);border-radius:50%;background:rgba(255,255,255,.13);color:#fff;font:700 25px/1 Arial,sans-serif;cursor:pointer;box-shadow:0 5px 16px rgba(0,0,0,.3)';
+  const frame=document.createElement('iframe');
+  frame.title='Advertisement';frame.width='300';frame.height='250';frame.loading='eager';frame.referrerPolicy='strict-origin-when-cross-origin';
+  frame.style.cssText='display:block;width:300px;height:250px;max-width:100%;border:0;border-radius:10px;background:transparent';
+  const adDocument='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:0;width:300px;height:250px;overflow:hidden;background:transparent"><script>var atOptions={key:"7d8921430bf95ee52e294d676b3f6d25",format:"iframe",height:250,width:300,params:{}};<\/script><script data-cfasync="false" src="https://bancadeltempoidea.org/22/7d8921430bf95ee52e294d676b3f6d25"><\/script></body></html>';
+  frame.srcdoc=adDocument;
+  const continueToPost=()=>{overlay.remove();location.href=destination};
+  close.addEventListener('click',continueToPost);
+  panel.append(close,frame);overlay.append(panel);document.body.append(overlay);close.focus();
+  const escapeHandler=e=>{if(e.key==='Escape'){document.removeEventListener('keydown',escapeHandler);continueToPost();}};
+  document.addEventListener('keydown',escapeHandler);
+ });
  homeDataPromise.then(data=>{
   const s=data.settings&&typeof data.settings==='object'?data.settings:{};
   if(s.siteName){document.querySelectorAll('.brand > span').forEach(el=>{el.textContent=s.siteName});}
