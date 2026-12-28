@@ -52,7 +52,7 @@ async function sitemap(env,req){
    const date=raw?new Date(raw):null;
    urls.push({loc:base+"/post.html?slug="+encodeURIComponent(p.slug),lastmod:date&&!Number.isNaN(date.getTime())?date.toISOString().slice(0,10):""});
   }
-  const body='<?xml version="1.0" encoding="UTF-8"?>\\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\\n'+urls.map(u=>'<url><loc>'+xmlEscape(u.loc)+'</loc>'+(u.lastmod?'<lastmod>'+xmlEscape(u.lastmod)+'</lastmod>':"")+'</url>').join("\\n")+'\\n</urlset>';
+  const body='<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.map(u=>'<url><loc>'+xmlEscape(u.loc)+'</loc>'+(u.lastmod?'<lastmod>'+xmlEscape(u.lastmod)+'</lastmod>':"")+'</url>').join("")+'</urlset>';
   return new Response(req.method==="HEAD"?null:body,{status:200,headers:{"content-type":"application/xml; charset=utf-8","cache-control":"public, max-age=300","x-sitemap-source":"dynamic-d1"}});
  }catch(error){
   return new Response("Sitemap temporarily unavailable",{status:503,headers:{"content-type":"text/plain; charset=utf-8","cache-control":"no-store"}});
