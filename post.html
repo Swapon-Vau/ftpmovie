@@ -161,10 +161,10 @@ fetch('/api/site-settings',{headers:{accept:'application/json'}}).then(r=>r.ok?r
   const keys=[...t.content.querySelectorAll('script[src]')].map(x=>'src:'+x.getAttribute('src')).concat([...t.content.querySelectorAll('[id]')].map(x=>'id:'+x.id));
   if(keys.some(k=>mountedAdKeys.has(k))){slot.replaceChildren();slot.hidden=true;return}
   keys.forEach(k=>mountedAdKeys.add(k));slot.hidden=false;slot.style.display='';
-  slot.style.maxWidth='100%';slot.style.overflow='hidden';slot.style.boxSizing='border-box';slot.style.textAlign='center';
+  slot.style.width='100%';slot.style.maxWidth='680px';slot.style.maxHeight='180px';slot.style.marginInline='auto';slot.style.overflow='hidden';slot.style.boxSizing='border-box';slot.style.textAlign='center';
   slot.replaceChildren(t.content.cloneNode(true));
   slot.querySelectorAll('script').forEach(old=>{const n=document.createElement('script');for(const a of old.attributes)n.setAttribute(a.name,a.value);n.textContent=old.textContent;old.replaceWith(n)});
-  slot.querySelectorAll('iframe,img,video,object,embed').forEach(el=>{el.style.maxWidth='100%';el.style.boxSizing='border-box'});
+  slot.querySelectorAll('iframe,img,video,object,embed').forEach(el=>{el.style.maxWidth='100%';el.style.maxHeight='180px';el.style.boxSizing='border-box'});
  })
 }).catch(()=>{});
 </script>
