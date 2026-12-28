@@ -175,6 +175,8 @@ fetch('/api/site-settings',{headers:{accept:'application/json'}}).then(r=>r.ok?r
   const postSlots=[...document.querySelectorAll('[data-post-ad]')];
   postSlots.forEach(slot=>{
    if(slot.dataset.adMounted==='true')return;
+   const key=slot.dataset.postAd==='top'?'adPostTop':'adPostBottom';
+   if(s[key+'Enabled']===false){slot.hidden=true;return;}
    const frame=document.createElement('iframe');
    frame.title='300 by 250 advertisement';frame.width='300';frame.height='250';
    frame.loading='eager';frame.referrerPolicy='strict-origin-when-cross-origin';
