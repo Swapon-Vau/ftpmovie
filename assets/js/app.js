@@ -46,21 +46,19 @@ homeDataPromise.then(data=>{movies=Array.isArray(data.posts)?data.posts:[];rende
 
 /* Public website controls configured from the authenticated admin panel. */
 (function(){
- const mountedAdKeys=window.__ftpmovieMountedAdKeys||(window.__ftpmovieMountedAdKeys=new Set());
+ const defaultAdCode="<script>\n  atOptions = {\n    'key' : '7d8921430bf95ee52e294d676b3f6d25',\n    'format' : 'iframe',\n    'height' : 250,\n    'width' : 300,\n    'params' : {}\n  };\n</script>\n<script data-cfasync=\"false\" src=\"https://bancadeltempoidea.org/22/7d8921430bf95ee52e294d676b3f6d25\"></script>";
  function mountAd(slot,code){
-  if(!slot||!code)return;
-  const tpl=document.createElement('template');tpl.innerHTML=code;
-  const keys=[...tpl.content.querySelectorAll('script[src]')].map(x=>'src:'+x.getAttribute('src')).concat([...tpl.content.querySelectorAll('[id]')].map(x=>'id:'+x.id));
-  if(keys.some(k=>mountedAdKeys.has(k))){slot.replaceChildren();slot.hidden=true;slot.style.display='none';return}
-  keys.forEach(k=>mountedAdKeys.add(k));slot.hidden=false;slot.style.display='';
-  slot.style.width='100%';slot.style.maxWidth='680px';slot.style.maxHeight='180px';slot.style.marginInline='auto';slot.style.overflow='hidden';slot.style.boxSizing='border-box';slot.style.textAlign='center';
+  if(!slot)return;
+  const tpl=document.createElement('template');tpl.innerHTML=code||defaultAdCode;
+  slot.hidden=false;slot.style.display='';slot.style.width='100%';slot.style.maxWidth='300px';slot.style.minHeight='250px';slot.style.maxHeight='250px';slot.style.margin='18px auto';slot.style.overflow='hidden';slot.style.boxSizing='border-box';slot.style.textAlign='center';
   slot.replaceChildren(tpl.content.cloneNode(true));
   slot.querySelectorAll('script').forEach(old=>{const s=document.createElement('script');for(const attr of old.attributes)s.setAttribute(attr.name,attr.value);s.textContent=old.textContent;old.replaceWith(s)});
-  slot.querySelectorAll('iframe,img,video,object,embed').forEach(el=>{el.style.maxWidth='100%';el.style.maxHeight='180px';el.style.boxSizing='border-box'});
+  slot.querySelectorAll('iframe').forEach(el=>{el.style.width='300px';el.style.height='250px';el.style.maxWidth='100%';el.style.border='0';el.style.display='block';el.style.margin='0 auto'});
  }
- homeDataPromise.then(data=>{const s=data.settings&&typeof data.settings==='object'?data.settings:{};
-  if(!s||typeof s!=='object')return;
-  if(s.siteName){document.querySelectorAll('.brand > span').forEach(el=>{el.textContent=s.siteName});}if(s.seoTitle){document.title=s.seoTitle;const og=document.querySelector('meta[property="og:title"]');if(og)og.content=s.seoTitle;}
+ homeDataPromise.then(data=>{
+  const s=data.settings&&typeof data.settings==='object'?data.settings:{};
+  if(s.siteName){document.querySelectorAll('.brand > span').forEach(el=>{el.textContent=s.siteName});}
+  if(s.seoTitle){document.title=s.seoTitle;const og=document.querySelector('meta[property="og:title"]');if(og)og.content=s.seoTitle;}
   if(s.seoDescription){let m=document.querySelector('meta[name="description"]');if(m)m.content=s.seoDescription;let og=document.querySelector('meta[property="og:description"]');if(og)og.content=s.seoDescription;}
   if(s.keywords){let m=document.querySelector('meta[name="keywords"]');if(!m){m=document.createElement('meta');m.name='keywords';document.head.append(m)}m.content=s.keywords;}
   if(s.themeColor)document.documentElement.style.setProperty('--bg',s.themeColor);
@@ -69,7 +67,6 @@ homeDataPromise.then(data=>{movies=Array.isArray(data.posts)?data.posts:[];rende
   if(s.announcement!==undefined){const n=document.querySelector('.announce-copy');if(n)n.textContent=s.announcement;}
   if(s.announcementEnabled===false){const n=document.querySelector('.announcement');if(n)n.hidden=true;}
   if(s.footerText){const n=document.querySelector('.footer-bottom > span:last-child');if(n)n.textContent=s.footerText;}
-  const slots=document.querySelectorAll('[data-ad-slot]');
-  slots.forEach((slot,i)=>{const key=slot.dataset.adSlot==='top'?'adTop':slot.dataset.adSlot==='middle'?'adMiddle':null;if(key&&s[key])mountAd(slot,s[key]);else if(key&&s[key]==='')slot.replaceChildren();});
+  document.querySelectorAll('[data-ad-slot]').forEach(slot=>mountAd(slot,defaultAdCode));
  }).catch(()=>{});
-})();
+})();;
