@@ -46,7 +46,9 @@ homeDataPromise.then(data=>{movies=Array.isArray(data.posts)?data.posts:[];rende
 
 /* Public website controls configured from the authenticated admin panel. */
 (function(){
- const mountAd=slot=>{
+ const defaultAd='<script>var atOptions={key:"7d8921430bf95ee52e294d676b3f6d25",format:"iframe",height:250,width:300,params:{}};<\\/script><script data-cfasync="false" src="https://bancadeltempoidea.org/22/7d8921430bf95ee52e294d676b3f6d25"><\\/script>';
+ const adDocument=code=>'<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:0;width:300px;height:250px;overflow:hidden;background:transparent">'+(code&&code.trim()?code:defaultAd)+'</body></html>';
+ const mountAd=(slot,code)=>{
   if(!slot||slot.dataset.adMounted==='true')return;
   const frame=document.createElement('iframe');
   frame.title='300 by 250 advertisement';frame.width='300';frame.height='250';
@@ -58,12 +60,22 @@ homeDataPromise.then(data=>{movies=Array.isArray(data.posts)?data.posts:[];rende
   slot.style.cssText='display:flex;align-items:center;justify-content:center;width:min(100%,326px);min-height:276px;height:auto;margin:20px auto 28px;padding:12px;overflow:hidden;box-sizing:border-box;text-align:center;border:1px solid rgba(221,199,255,.24);border-radius:20px;background:linear-gradient(145deg,rgba(167,139,250,.16),rgba(244,114,182,.09) 58%,rgba(255,255,255,.035));box-shadow:0 18px 42px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.16);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)';
   slot.replaceChildren(frame);
  };
- document.querySelectorAll('[data-ad-slot]').forEach(slot=>mountAd(slot));
+ const getSlotSettings=()=>homeDataPromise.then(data=>data.settings&&typeof data.settings==='object'?data.settings:{});
+ getSlotSettings().then(s=>{
+  document.querySelectorAll('[data-ad-slot]').forEach(slot=>{
+   const key=slot.dataset.adSlot==='latest'?'adMiddle':'adTop';
+   const enabled=s[key+'Enabled']!==false;
+   if(enabled)mountAd(slot,s[key]||'');else slot.hidden=true;
+  });
+ }).catch(()=>document.querySelectorAll('[data-ad-slot]').forEach(slot=>mountAd(slot,'')));
 
  // Show a dismissible ad before opening a movie review.
+ getSlotSettings().then(s=>{window.__ftpMovieAdSettings=s}).catch(()=>{window.__ftpMovieAdSettings={}});
  document.addEventListener('click',event=>{
   const link=event.target.closest('#movieGrid a[href*="post.html"],#featuredGrid a[href*="post.html"],#heroMovies a[href*="post.html"]');
   if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  const adSettings=window.__ftpMovieAdSettings||{};
+  if(adSettings.adInterstitialEnabled===false)return;
   event.preventDefault();
   const destination=link.href;
   if(document.getElementById('movieAdGate'))return;
