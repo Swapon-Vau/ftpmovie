@@ -103,6 +103,12 @@ else fetch('/api/posts/'+encodeURIComponent(slug)).then(r=>{if(!r.ok)throw new E
  const poster=posterSrc?'<div class="post-poster"><img src="'+esc(posterSrc)+'" alt="'+esc(p.title)+' poster" loading="eager"></div>':'';
  const watchPanel='<div class="watch-tabs" role="tablist" aria-label="Movie options"><button class="watch-tab" type="button" role="tab" aria-selected="true" data-watch="download">Movie Download</button><button class="watch-tab" type="button" role="tab" aria-selected="false" data-watch="trailer">Movie Trailer</button><button class="watch-tab" type="button" role="tab" aria-selected="false" data-watch="stream">Watch Full Movie</button></div><section class="watch-panel" id="watchPanel" role="tabpanel" aria-live="polite"><div class="watch-icon">⬇️</div><h2>Movie Download</h2><p>Official download source only. A verified link will appear here when available.</p><span class="watch-status">Link not available</span></section>';
  document.querySelector('#postRoot').innerHTML='<a class="post-back" href="/">← Back to FtpMovie</a>'+poster+watchPanel+'<article class="post-card"><div class="eyebrow">MOVIE REVIEW</div><h1 class="post-title">'+esc(p.title)+'</h1><div class="post-meta">Published '+new Date(p.published).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})+' · FtpMovie</div><div class="post-views" id="postViews" aria-live="polite"><span class="views-icon" aria-hidden="true">◉</span><strong>…</strong><span>Views</span></div><div class="post-tags">'+tags+'</div><div class="post-ad" data-post-ad="top">ADVERTISEMENT</div><div class="post-body">'+body+'</div><div class="post-ad" data-post-ad="bottom">ADVERTISEMENT</div></article>';
+ const reviewBody=document.querySelector('.post-body');
+ if(reviewBody&&!reviewBody.querySelector('[data-post-ad="middle"]')){
+  const paragraphs=[...reviewBody.querySelectorAll(':scope > p')];
+  const anchor=paragraphs[Math.min(2,Math.max(0,paragraphs.length-1))]||reviewBody.lastElementChild;
+  if(anchor){const middleSlot=document.createElement('div');middleSlot.className='post-ad';middleSlot.dataset.postAd='middle';middleSlot.textContent='ADVERTISEMENT';anchor.after(middleSlot);}
+ }
  const viewsBox=document.querySelector('#postViews');
  fetch('/api/views/'+encodeURIComponent(p.slug),{method:'POST',credentials:'same-origin',headers:{'accept':'application/json'}})
   .then(r=>{if(!r.ok)throw new Error('Counter unavailable');return r.json()})
@@ -175,7 +181,7 @@ fetch('/api/site-settings',{headers:{accept:'application/json'}}).then(r=>r.ok?r
   const postSlots=[...document.querySelectorAll('[data-post-ad]')];
   postSlots.forEach(slot=>{
    if(slot.dataset.adMounted==='true')return;
-   const key=slot.dataset.postAd==='top'?'adPostTop':'adPostBottom';
+   const key=slot.dataset.postAd==='top'?'adPostTop':slot.dataset.postAd==='middle'?'adPostMiddle':'adPostBottom';
    if(s[key+'Enabled']===false){slot.hidden=true;return;}
    const frame=document.createElement('iframe');
    frame.title='300 by 250 advertisement';frame.width='300';frame.height='250';
