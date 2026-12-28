@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Movie Review — FtpMovie</title><meta name="description" content="Read movie reviews on FtpMovie.">
-<meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="https://ftpmovie.top/post.html">
+<meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="https://ftpmovie.bfgf.workers.dev/post.html">
 <meta name="theme-color" content="#100b1d"><link rel="icon" href="/favicon.svg" sizes="any">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -61,7 +61,7 @@ if(!slug){document.querySelector('#postRoot').innerHTML='<div class="post-card p
 else fetch('/api/posts/'+encodeURIComponent(slug)).then(r=>{if(!r.ok)throw new Error('Movie review not found');return r.json()}).then(p=>{
  document.title=p.title+' — FtpMovie';
  document.querySelector('meta[name="description"]').content=p.description||('Read the '+p.title+' movie review on FtpMovie.');
- const canonical='https://ftpmovie.top/post.html?slug='+encodeURIComponent(p.slug);
+ const canonical='https://ftpmovie.bfgf.workers.dev/post.html?slug='+encodeURIComponent(p.slug);
  document.querySelector('link[rel="canonical"]').href=canonical;
  const og=document.createElement('meta');og.setAttribute('property','og:title');og.content=p.title;document.head.appendChild(og);
  const tags=p.categories.map(c=>'<a href="/?category='+encodeURIComponent(c.toLowerCase().replace(/\s+/g,'-'))+'">'+esc(c)+'</a>').join('');
