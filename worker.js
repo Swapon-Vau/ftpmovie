@@ -59,7 +59,7 @@ async function sitemap(env){
   const date=raw?new Date(raw):null;
   urls.push({loc:base+"/post.html?slug="+encodeURIComponent(p.slug),lastmod:date&&!Number.isNaN(date.getTime())?date.toISOString().slice(0,10):""});
  }
- const body='<?xml version="1.0" encoding="UTF-8"?>\\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\\n'+urls.map(u=>'<url><loc>'+xmlEscape(u.loc)+'</loc>'+(u.lastmod?'<lastmod>'+xmlEscape(u.lastmod)+'</lastmod>':"")+'</url>').join("\\n")+'\\n</urlset>';
+ const body='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.map(u=>'<url><loc>'+xmlEscape(u.loc)+'</loc>'+(u.lastmod?'<lastmod>'+xmlEscape(u.lastmod)+'</lastmod>':"")+'</url>').join("\n")+'\n</urlset>';
  return new Response(body,{headers:{"content-type":"application/xml; charset=utf-8","cache-control":"public, max-age=300","x-sitemap-source":"dynamic-d1"}});
 }
 async function publicPosts(req,env,url){await initDB(env);await migrateLegacy(env);if(url.pathname==="/api/posts"){const rows=await env.DB.prepare("SELECT slug,title,published,updated,categories,description,thumbnail FROM posts WHERE status='published' ORDER BY published DESC").all();return json(rows.results.map(p=>({...p,categories:JSON.parse(p.categories||"[]")})))}const slug=decodeURIComponent(url.pathname.slice("/api/posts/".length));if(!SLUG_RE.test(slug))return json({error:"Invalid slug"},400);const p=await env.DB.prepare("SELECT slug,title,published,updated,categories,description,thumbnail,content FROM posts WHERE slug=? AND status='published'").bind(slug).first();return p?json({...p,categories:JSON.parse(p.categories||"[]")}):json({error:"Post not found"},404)}
