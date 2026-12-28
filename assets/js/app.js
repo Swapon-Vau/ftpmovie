@@ -55,6 +55,7 @@ homeDataPromise.then(data=>{movies=Array.isArray(data.posts)?data.posts:[];rende
   slot.querySelectorAll('script').forEach(old=>{const s=document.createElement('script');for(const attr of old.attributes)s.setAttribute(attr.name,attr.value);s.textContent=old.textContent;old.replaceWith(s)});
   slot.querySelectorAll('iframe').forEach(el=>{el.style.width='300px';el.style.height='250px';el.style.maxWidth='100%';el.style.border='0';el.style.display='block';el.style.margin='0 auto'});
  }
+ document.querySelectorAll('[data-ad-slot]').forEach(slot=>mountAd(slot,defaultAdCode));
  homeDataPromise.then(data=>{
   const s=data.settings&&typeof data.settings==='object'?data.settings:{};
   if(s.siteName){document.querySelectorAll('.brand > span').forEach(el=>{el.textContent=s.siteName});}
@@ -67,6 +68,5 @@ homeDataPromise.then(data=>{movies=Array.isArray(data.posts)?data.posts:[];rende
   if(s.announcement!==undefined){const n=document.querySelector('.announce-copy');if(n)n.textContent=s.announcement;}
   if(s.announcementEnabled===false){const n=document.querySelector('.announcement');if(n)n.hidden=true;}
   if(s.footerText){const n=document.querySelector('.footer-bottom > span:last-child');if(n)n.textContent=s.footerText;}
-  document.querySelectorAll('[data-ad-slot]').forEach(slot=>mountAd(slot,defaultAdCode));
  }).catch(()=>{});
 })();;
