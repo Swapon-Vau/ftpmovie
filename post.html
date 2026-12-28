@@ -45,6 +45,27 @@
 .watch-panel{background:linear-gradient(145deg,rgba(167,139,250,.2),rgba(244,114,182,.1) 58%,rgba(255,255,255,.035))!important;border:1px solid rgba(231,211,255,.27)!important;box-shadow:0 22px 52px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.2)!important}
 .watch-tab{box-shadow:0 9px 22px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.13)}
 .post-views,.post-tags a,.post-ad{box-shadow:0 10px 24px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.12)}
+
+/* Full glass-card treatment for advertisements placed anywhere inside a review */
+.post-ad,[data-post-ad],.post-body .ad-slot,.post-body [data-ad-slot],.post-body [data-advertisement],.post-body .advertisement{
+ box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;
+ width:min(100%,360px)!important;min-height:276px!important;height:auto!important;
+ margin:26px auto!important;padding:12px!important;overflow:hidden!important;text-align:center!important;
+ border:1px solid rgba(221,199,255,.28)!important;border-radius:22px!important;
+ background:linear-gradient(145deg,rgba(167,139,250,.2),rgba(244,114,182,.12) 56%,rgba(255,255,255,.055))!important;
+ box-shadow:0 22px 50px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.2)!important;
+ backdrop-filter:blur(20px) saturate(145%)!important;-webkit-backdrop-filter:blur(20px) saturate(145%)!important;
+}
+.post-ad iframe,[data-post-ad] iframe,.post-body .ad-slot iframe,.post-body [data-ad-slot] iframe,.post-body [data-advertisement] iframe,.post-body .advertisement iframe,
+.post-body iframe[src*="bancadeltempoidea.org"]{
+ display:block!important;width:300px!important;height:250px!important;max-width:100%!important;
+ margin:0 auto!important;border:0!important;border-radius:12px!important;flex:0 0 auto!important;
+}
+@media(max-width:420px){
+ .post-ad,[data-post-ad],.post-body .ad-slot,.post-body [data-ad-slot],.post-body [data-advertisement],.post-body .advertisement{
+  width:calc(100% - 4px)!important;min-height:270px!important;margin:22px auto!important;padding:9px!important;border-radius:18px!important;
+ }
+}
 </style>
 </head>
 <body>
