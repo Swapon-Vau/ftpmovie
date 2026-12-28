@@ -46,7 +46,7 @@ homeDataPromise.then(data=>{movies=Array.isArray(data.posts)?data.posts:[];rende
 
 /* Public website controls configured from the authenticated admin panel. */
 (function(){
- const defaultAd='<script>var atOptions={key:"7d8921430bf95ee52e294d676b3f6d25",format:"iframe",height:250,width:300,params:{}};<\\/script><script data-cfasync="false" src="https://bancadeltempoidea.org/22/7d8921430bf95ee52e294d676b3f6d25"><\\/script>';
+ const defaultAd='<script>var atOptions={key:"7d8921430bf95ee52e294d676b3f6d25",format:"iframe",height:250,width:300,params:{}};<\/script><script data-cfasync="false" src="https://bancadeltempoidea.org/22/7d8921430bf95ee52e294d676b3f6d25"><\/script>';
  const adDocument=code=>'<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:0;width:300px;height:250px;overflow:hidden;background:transparent">'+(code&&code.trim()?code:defaultAd)+'</body></html>';
  const mountAd=(slot,code)=>{
   if(!slot||slot.dataset.adMounted==='true')return;
