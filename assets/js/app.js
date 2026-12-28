@@ -71,7 +71,10 @@ homeDataPromise.then(data=>{movies=Array.isArray(data.posts)?data.posts:[];rende
   overlay.id='movieAdGate';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Advertisement before movie review');
   overlay.style.cssText='position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(7,5,14,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)';
   const panel=document.createElement('div');
+  panel.className='movie-ad-panel';
   panel.style.cssText='position:relative;width:min(100%,360px);min-height:326px;padding:48px 18px 18px;border:1px solid rgba(221,199,255,.3);border-radius:24px;background:linear-gradient(145deg,rgba(167,139,250,.2),rgba(244,114,182,.12) 58%,rgba(255,255,255,.06)),#171124;box-shadow:0 28px 90px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;box-sizing:border-box';
+  const mobileStyle=document.createElement('style');
+  mobileStyle.textContent='@media(max-width:600px){#movieAdGate{padding:0!important;inset:0!important;width:100vw;height:100vh;height:100dvh;align-items:stretch!important;justify-content:stretch!important}#movieAdGate .movie-ad-panel{width:100vw!important;height:100vh!important;height:100dvh!important;min-height:100vh!important;min-height:100dvh!important;max-width:none!important;padding:calc(env(safe-area-inset-top) + 58px) 12px calc(env(safe-area-inset-bottom) + 18px)!important;border:0!important;border-radius:0!important;box-shadow:none!important}#movieAdGate iframe{max-width:100%!important;flex:0 0 auto}}';
   const close=document.createElement('button');
   close.type='button';close.textContent='×';close.setAttribute('aria-label','Close advertisement and continue to movie');
   close.style.cssText='position:absolute;top:10px;right:10px;width:34px;height:34px;border:1px solid rgba(255,255,255,.3);border-radius:50%;background:rgba(255,255,255,.13);color:#fff;font:700 25px/1 Arial,sans-serif;cursor:pointer;box-shadow:0 5px 16px rgba(0,0,0,.3)';
@@ -82,7 +85,7 @@ homeDataPromise.then(data=>{movies=Array.isArray(data.posts)?data.posts:[];rende
   frame.srcdoc=adDocument;
   const continueToPost=()=>{overlay.remove();location.href=destination};
   close.addEventListener('click',continueToPost);
-  panel.append(close,frame);overlay.append(panel);document.body.append(overlay);close.focus();
+  panel.append(close,frame);overlay.append(mobileStyle,panel);document.body.append(overlay);close.focus();
   const escapeHandler=e=>{if(e.key==='Escape'){document.removeEventListener('keydown',escapeHandler);continueToPost();}};
   document.addEventListener('keydown',escapeHandler);
  });
