@@ -40,8 +40,10 @@ function markdownToHtml(src){
   flush();out.push("<p>"+inline(s)+"</p>");
  }flush();return out.join("");
 }
+function isDirectImageUrl(value){try{const u=new URL(String(value||"").trim());return u.protocol==="https:"&&/\\.(jpe?g|png|gif|webp|avif|svg|bmp|tiff?)(?:$|[?#])/i.test(u.href)}catch{return false}}
 contentEditor.addEventListener("paste",e=>{
  const clip=e.clipboardData;if(!clip)return;const rich=clip.getData("text/html"),plain=clip.getData("text/plain");
+ if(!rich&&plain&&isDirectImageUrl(plain.trim())){e.preventDefault();const url=plain.trim().replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");document.execCommand("insertHTML",false,'<img src="'+url+'" alt="Post image" loading="lazy">');contentField.value=contentEditor.innerHTML;return}
  if(rich){e.preventDefault();const parsed=new DOMParser().parseFromString(rich,"text/html");parsed.querySelectorAll("script,style,iframe,object,embed,form,meta,link").forEach(n=>n.remove());parsed.body.querySelectorAll("*").forEach(n=>[...n.attributes].forEach(a=>{if(/^on/i.test(a.name)||((a.name==="href"||a.name==="src")&&/^\s*javascript:/i.test(a.value)))n.removeAttribute(a.name)}));document.execCommand("insertHTML",false,parsed.body.innerHTML);contentField.value=contentEditor.innerHTML;return}
  if(plain&&/(^|\n)\s*(#{1,3}\s|[-*+]\s|\d+[.)]\s)|\*\*/.test(plain)){e.preventDefault();document.execCommand("insertHTML",false,markdownToHtml(plain));contentField.value=contentEditor.innerHTML}
 });
