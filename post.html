@@ -150,7 +150,7 @@ fetch('/api/site-settings',{headers:{accept:'application/json'}}).then(r=>r.ok?r
  if(s.announcementEnabled===false){const n=document.querySelector('.announcement');if(n)n.hidden=true}
  if(s.themeColor)document.documentElement.style.setProperty('--bg',s.themeColor);
  if(s.accentColor)document.documentElement.style.setProperty('--purple',s.accentColor);
- const defaultAdCode="<script>\n  atOptions = {\n    'key' : '7d8921430bf95ee52e294d676b3f6d25',\n    'format' : 'iframe',\n    'height' : 250,\n    'width' : 300,\n    'params' : {}\n  };\n</script>\n<script data-cfasync=\"false\" src=\"https://bancadeltempoidea.org/22/7d8921430bf95ee52e294d676b3f6d25\"></script>";
+ const defaultAdCode="<script>\n  atOptions = {\n    'key' : '7d8921430bf95ee52e294d676b3f6d25',\n    'format' : 'iframe',\n    'height' : 250,\n    'width' : 300,\n    'params' : {}\n  };\n<\/script>\n<script data-cfasync=\"false\" src=\"https://bancadeltempoidea.org/22/7d8921430bf95ee52e294d676b3f6d25\"></script>";
  const postSlots=[...document.querySelectorAll('[data-post-ad]')];
  postSlots.forEach(slot=>{
   const t=document.createElement('template');t.innerHTML=defaultAdCode;
