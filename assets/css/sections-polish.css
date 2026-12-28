@@ -74,3 +74,10 @@
 .movie-poster .poster-view-count{position:absolute;z-index:4;left:50%;bottom:10px;transform:translateX(-50%);display:inline-flex;align-items:center;justify-content:center;min-height:27px;margin:0;padding:5px 10px;border:1px solid rgba(226,205,255,.38);border-radius:999px;background:linear-gradient(120deg,rgba(104,76,158,.76),rgba(39,25,61,.82));color:#fff;font-size:10px;font-weight:800;line-height:1;letter-spacing:.1px;box-shadow:0 5px 16px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.2);backdrop-filter:blur(12px) saturate(155%);-webkit-backdrop-filter:blur(12px) saturate(155%);text-shadow:0 1px 5px rgba(0,0,0,.35);pointer-events:none}
 .movie-poster .poster-view-count[hidden]{display:none}
 @media(max-width:760px){.movie-poster .poster-view-count{left:50%;bottom:8px;min-height:25px;padding:5px 8px;font-size:9px}}
+
+
+/* Keep the view badge inline beside the category label */
+.movie-poster .poster-label{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.movie-poster .poster-category{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.movie-poster .poster-view-count{position:relative;left:auto;right:auto;bottom:auto;transform:none;flex:0 0 auto;min-height:23px;margin:0;padding:4px 8px;font-size:9px}
+@media(max-width:760px){.movie-poster .poster-view-count{min-height:21px;padding:4px 7px;font-size:8px}}
