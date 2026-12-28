@@ -47,14 +47,15 @@ homeDataPromise.then(data=>{movies=Array.isArray(data.posts)?data.posts:[];rende
 /* Public website controls configured from the authenticated admin panel. */
 (function(){
  const mountAd=slot=>{
-  if(!slot)return;
+  if(!slot||slot.dataset.adMounted==='true')return;
   const frame=document.createElement('iframe');
-  frame.title='Advertisement';frame.width='300';frame.height='250';
-  frame.loading='lazy';frame.referrerPolicy='strict-origin-when-cross-origin';
-  frame.style.cssText='display:block;width:300px;height:250px;max-width:100%;border:0;margin:0 auto;background:transparent';
-  const adDocument='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:0;width:300px;height:250px;overflow:hidden"><script>var atOptions={key:"7d8921430bf95ee52e294d676b3f6d25",format:"iframe",height:250,width:300,params:{}};<\/script><script data-cfasync="false" src="https://bancadeltempoidea.org/22/7d8921430bf95ee52e294d676b3f6d25"><\/script></body></html>';
+  frame.title='300 by 250 advertisement';frame.width='300';frame.height='250';
+  frame.loading='eager';frame.referrerPolicy='strict-origin-when-cross-origin';
+  frame.style.cssText='display:block;width:300px;height:250px;max-width:100%;border:0;border-radius:10px;margin:0 auto;background:#fff;flex:0 0 auto';
+  const adDocument='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:0;width:300px;height:250px;overflow:hidden;background:transparent"><script>var atOptions={key:"7d8921430bf95ee52e294d676b3f6d25",format:"iframe",height:250,width:300,params:{}};<\/script><script data-cfasync="false" src="https://bancadeltempoidea.org/22/7d8921430bf95ee52e294d676b3f6d25"><\/script></body></html>';
   frame.srcdoc=adDocument;
-  slot.hidden=false;slot.style.cssText='display:block;width:100%;max-width:300px;min-height:250px;height:250px;margin:18px auto;overflow:hidden;box-sizing:border-box;text-align:center';
+  slot.hidden=false;slot.dataset.adMounted='true';
+  slot.style.cssText='display:flex;align-items:center;justify-content:center;width:min(100%,326px);min-height:276px;height:auto;margin:20px auto 28px;padding:12px;overflow:hidden;box-sizing:border-box;text-align:center;border:1px solid rgba(221,199,255,.24);border-radius:20px;background:linear-gradient(145deg,rgba(167,139,250,.16),rgba(244,114,182,.09) 58%,rgba(255,255,255,.035));box-shadow:0 18px 42px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.16);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)';
   slot.replaceChildren(frame);
  };
  document.querySelectorAll('[data-ad-slot]').forEach(slot=>mountAd(slot));
