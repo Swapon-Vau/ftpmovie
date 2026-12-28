@@ -50,7 +50,7 @@ async function publicHome(env){
   env.DB.prepare("SELECT value FROM site_settings WHERE key='site_categories'").first()
  ]);
  let settingsRaw={},saved=[];try{settingsRaw=JSON.parse(settingsRow?.value||"{}")}catch{}try{saved=JSON.parse(categoriesRow?.value||"[]")}catch{}
- const allowed=["siteName","tagline","announcement","seoTitle","seoDescription","keywords","themeColor","accentColor","announcementEnabled","footerText","adTop","adMiddle","adPost","adPostTop","adPostBottom"],settings={};for(const k of allowed)if(k in settingsRaw)settings[k]=settingsRaw[k];
+ const allowed=["siteName","tagline","announcement","seoTitle","seoDescription","keywords","themeColor","accentColor","announcementEnabled","footerText","adTop","adMiddle","adInterstitial","adPost","adPostTop","adPostBottom","adTopEnabled","adMiddleEnabled","adInterstitialEnabled","adPostTopEnabled","adPostBottomEnabled"],settings={};for(const k of allowed)if(k in settingsRaw)settings[k]=settingsRaw[k];
  const defaults=["Action","Animation","Bangla","Chinese","English","Hindi","Hollywood","Horror","Malayalam","South Dubbed","Tamil","Web Series"],all=[...defaults,...(Array.isArray(saved)?saved:[])];
  for(const p of postsResult.results||[]){try{const cats=JSON.parse(p.categories||"[]");if(Array.isArray(cats))all.push(...cats)}catch{}}
  const seen=new Set(),categories=all.map(x=>String(x||"").trim().replace(/\\s+/g," ")).filter(x=>{const k=x.toLowerCase();if(!x||x.length>50||seen.has(k))return false;seen.add(k);return true}).sort((a,b)=>{const ai=defaults.findIndex(x=>x.toLowerCase()===a.toLowerCase()),bi=defaults.findIndex(x=>x.toLowerCase()===b.toLowerCase());if(ai>=0||bi>=0)return ai<0?1:bi<0?-1:ai-bi;return a.localeCompare(b)});
