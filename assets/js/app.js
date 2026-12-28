@@ -58,7 +58,7 @@ fetch('/api/posts').then(r=>{if(!r.ok)throw new Error('index load failed');retur
  function mountAd(slot,code){if(!slot||!code)return;const tpl=document.createElement('template');tpl.innerHTML=code;slot.replaceChildren(tpl.content.cloneNode(true));slot.querySelectorAll('script').forEach(old=>{const s=document.createElement('script');for(const attr of old.attributes)s.setAttribute(attr.name,attr.value);s.textContent=old.textContent;old.replaceWith(s)});}
  fetch('/api/site-settings',{headers:{accept:'application/json'}}).then(r=>r.ok?r.json():{}).then(s=>{
   if(!s||typeof s!=='object')return;
-  if(s.seoTitle){document.title=s.seoTitle;const og=document.querySelector('meta[property="og:title"]');if(og)og.content=s.seoTitle;}
+  if(s.siteName){document.querySelectorAll('.brand > span').forEach(el=>{el.textContent=s.siteName});}if(s.seoTitle){document.title=s.seoTitle;const og=document.querySelector('meta[property="og:title"]');if(og)og.content=s.seoTitle;}
   if(s.seoDescription){let m=document.querySelector('meta[name="description"]');if(m)m.content=s.seoDescription;let og=document.querySelector('meta[property="og:description"]');if(og)og.content=s.seoDescription;}
   if(s.keywords){let m=document.querySelector('meta[name="keywords"]');if(!m){m=document.createElement('meta');m.name='keywords';document.head.append(m)}m.content=s.keywords;}
   if(s.themeColor)document.documentElement.style.setProperty('--bg',s.themeColor);
@@ -66,7 +66,7 @@ fetch('/api/posts').then(r=>{if(!r.ok)throw new Error('index load failed');retur
   if(s.tagline){const p=document.querySelector('.footer-brand-card p');if(p)p.textContent=s.tagline;}
   if(s.announcement!==undefined){const n=document.querySelector('.announce-copy');if(n)n.textContent=s.announcement;}
   if(s.announcementEnabled===false){const n=document.querySelector('.announcement');if(n)n.hidden=true;}
-  if(s.footerText){const n=document.querySelector('.footer-brand-card p');if(n)n.textContent=s.footerText;}
+  if(s.footerText){const n=document.querySelector('.footer-bottom > span:last-child');if(n)n.textContent=s.footerText;}
   const slots=document.querySelectorAll('[data-ad-slot]');
   slots.forEach((slot,i)=>{const key=slot.dataset.adSlot==='top'?'adTop':slot.dataset.adSlot==='middle'?'adMiddle':null;if(key&&s[key])mountAd(slot,s[key]);else if(key&&s[key]==='')slot.replaceChildren();});
  }).catch(()=>{});
