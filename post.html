@@ -150,7 +150,22 @@ fetch('/api/site-settings',{headers:{accept:'application/json'}}).then(r=>r.ok?r
  if(s.announcementEnabled===false){const n=document.querySelector('.announcement');if(n)n.hidden=true}
  if(s.themeColor)document.documentElement.style.setProperty('--bg',s.themeColor);
  if(s.accentColor)document.documentElement.style.setProperty('--purple',s.accentColor);
- document.querySelectorAll('[data-post-ad]').forEach(slot=>{const key=slot.dataset.postAd==='top'?'adPostTop':'adPostBottom';const code=s[key]!==undefined?s[key]:s.adPost;if(!code){slot.replaceChildren();return}const t=document.createElement('template');t.innerHTML=code;slot.replaceChildren(t.content.cloneNode(true));slot.querySelectorAll('script').forEach(old=>{const n=document.createElement('script');for(const a of old.attributes)n.setAttribute(a.name,a.value);n.textContent=old.textContent;old.replaceWith(n)})})
+ const mountedAdKeys=window.__ftpmovieMountedAdKeys||(window.__ftpmovieMountedAdKeys=new Set());
+ const postSlots=[...document.querySelectorAll('[data-post-ad]')];
+ const hasDedicatedPostAds=!!(s.adPostTop||s.adPostBottom);
+ postSlots.forEach(slot=>{
+  const key=slot.dataset.postAd==='top'?'adPostTop':'adPostBottom';
+  const code=hasDedicatedPostAds?(s[key]||''):(slot.dataset.postAd==='top'?(s.adPost||''):'');
+  if(!code){slot.replaceChildren();slot.hidden=true;return}
+  const t=document.createElement('template');t.innerHTML=code;
+  const keys=[...t.content.querySelectorAll('script[src]')].map(x=>'src:'+x.getAttribute('src')).concat([...t.content.querySelectorAll('[id]')].map(x=>'id:'+x.id));
+  if(keys.some(k=>mountedAdKeys.has(k))){slot.replaceChildren();slot.hidden=true;return}
+  keys.forEach(k=>mountedAdKeys.add(k));slot.hidden=false;
+  slot.style.maxWidth='100%';slot.style.overflow='hidden';slot.style.boxSizing='border-box';slot.style.textAlign='center';
+  slot.replaceChildren(t.content.cloneNode(true));
+  slot.querySelectorAll('script').forEach(old=>{const n=document.createElement('script');for(const a of old.attributes)n.setAttribute(a.name,a.value);n.textContent=old.textContent;old.replaceWith(n)});
+  slot.querySelectorAll('iframe,img,video,object,embed').forEach(el=>{el.style.maxWidth='100%';el.style.boxSizing='border-box'});
+ })
 }).catch(()=>{});
 </script>
 </body></html>
