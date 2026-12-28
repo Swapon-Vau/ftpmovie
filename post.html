@@ -150,21 +150,14 @@ fetch('/api/site-settings',{headers:{accept:'application/json'}}).then(r=>r.ok?r
  if(s.announcementEnabled===false){const n=document.querySelector('.announcement');if(n)n.hidden=true}
  if(s.themeColor)document.documentElement.style.setProperty('--bg',s.themeColor);
  if(s.accentColor)document.documentElement.style.setProperty('--purple',s.accentColor);
- const mountedAdKeys=window.__ftpmovieMountedAdKeys||(window.__ftpmovieMountedAdKeys=new Set());
+ const defaultAdCode="<script>\n  atOptions = {\n    'key' : '7d8921430bf95ee52e294d676b3f6d25',\n    'format' : 'iframe',\n    'height' : 250,\n    'width' : 300,\n    'params' : {}\n  };\n</script>\n<script data-cfasync=\"false\" src=\"https://bancadeltempoidea.org/22/7d8921430bf95ee52e294d676b3f6d25\"></script>";
  const postSlots=[...document.querySelectorAll('[data-post-ad]')];
- const hasDedicatedPostAds=!!(s.adPostTop||s.adPostBottom);
  postSlots.forEach(slot=>{
-  const key=slot.dataset.postAd==='top'?'adPostTop':'adPostBottom';
-  const code=hasDedicatedPostAds?(s[key]||''):(slot.dataset.postAd==='top'?(s.adPost||''):'');
-  if(!code){slot.replaceChildren();slot.hidden=true;slot.style.display='none';return}
-  const t=document.createElement('template');t.innerHTML=code;
-  const keys=[...t.content.querySelectorAll('script[src]')].map(x=>'src:'+x.getAttribute('src')).concat([...t.content.querySelectorAll('[id]')].map(x=>'id:'+x.id));
-  if(keys.some(k=>mountedAdKeys.has(k))){slot.replaceChildren();slot.hidden=true;return}
-  keys.forEach(k=>mountedAdKeys.add(k));slot.hidden=false;slot.style.display='';
-  slot.style.width='100%';slot.style.maxWidth='680px';slot.style.maxHeight='180px';slot.style.marginInline='auto';slot.style.overflow='hidden';slot.style.boxSizing='border-box';slot.style.textAlign='center';
+  const t=document.createElement('template');t.innerHTML=defaultAdCode;
+  slot.hidden=false;slot.style.display='';slot.style.width='100%';slot.style.maxWidth='300px';slot.style.minHeight='250px';slot.style.maxHeight='250px';slot.style.margin='18px auto';slot.style.overflow='hidden';slot.style.boxSizing='border-box';slot.style.textAlign='center';
   slot.replaceChildren(t.content.cloneNode(true));
   slot.querySelectorAll('script').forEach(old=>{const n=document.createElement('script');for(const a of old.attributes)n.setAttribute(a.name,a.value);n.textContent=old.textContent;old.replaceWith(n)});
-  slot.querySelectorAll('iframe,img,video,object,embed').forEach(el=>{el.style.maxWidth='100%';el.style.maxHeight='180px';el.style.boxSizing='border-box'});
+  slot.querySelectorAll('iframe').forEach(el=>{el.style.width='300px';el.style.height='250px';el.style.maxWidth='100%';el.style.border='0';el.style.display='block';el.style.margin='0 auto'});
  })
 }).catch(()=>{});
 </script>
