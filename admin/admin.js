@@ -35,7 +35,7 @@ $("#reloadSettings").onclick=loadSettings;
 async function loadEvents(){try{const d=await api("/events");$("#eventList").innerHTML=d.events.map(x=>'<div class="post-row"><div class="post-info"><strong>'+esc(x.event)+'</strong><small class="muted">'+esc(new Date(x.created_at).toLocaleString())+' · '+esc(x.detail||"")+'</small></div></div>').join("")||"No activity yet."}catch(e){$("#eventList").textContent=e.message}}
 $("#refreshEvents").onclick=loadEvents;
 const originalShowApp=showApp;
-showApp=function(){originalShowApp();loadSettings();loadEvents()};
+showApp=function(){originalShowApp();loadSettings();loadEvents();loadFeaturedPosts()};
 
 const htmlEscape=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function markdownToHtml(src){
