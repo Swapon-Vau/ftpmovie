@@ -164,9 +164,7 @@ img,video,iframe,embed,object,canvas,svg{max-width:100%}
 .ad-slot,.post-ad,[data-ad-slot],[data-post-ad]{box-sizing:border-box;max-width:100%;overflow:hidden}
 .ad-slot iframe,.post-ad iframe,[data-ad-slot] iframe,[data-post-ad] iframe{max-width:100%!important}
 
-
-/* Glass panels for Latest and Upcoming movie sections */
-#latest.section,#upcomingSection.section{position:relative;margin-top:24px;margin-bottom:26px;padding:25px 22px 27px;border:1px solid rgba(231,211,255,.2);border-radius:22px;background:linear-gradient(145deg,rgba(255,255,255,.085),rgba(255,255,255,.025) 58%),radial-gradient(ellipse at 8% 0%,rgba(167,139,250,.12),transparent 48%),rgba(25,17,40,.46);box-shadow:0 20px 48px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.13);backdrop-filter:blur(22px) saturate(155%);-webkit-backdrop-filter:blur(22px) saturate(155%)}
-#latest .section-heading,#upcomingSection .section-heading{margin-bottom:22px}
-#latest .movie-poster,#upcomingSection .movie-poster{background-color:rgba(35,24,52,.72)}
-@media(max-width:760px){#latest.section,#upcomingSection.section{margin-top:18px;margin-bottom:20px;padding:19px 13px 21px;border-radius:17px}#latest .section-heading,#upcomingSection .section-heading{margin-bottom:17px}}
+/* Glass effect only for PINNED and UPCOMING badges */
+.poster-status{background:rgba(24,16,39,.58)!important;color:#fff!important;border:1px solid rgba(255,255,255,.38)!important;box-shadow:0 5px 16px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.3)!important;backdrop-filter:blur(14px) saturate(160%)!important;-webkit-backdrop-filter:blur(14px) saturate(160%)!important}
+.poster-pinned{background:linear-gradient(135deg,rgba(246,199,107,.42),rgba(112,78,35,.38))!important;border-color:rgba(255,226,160,.58)!important;color:#fff5d8!important}
+.poster-upcoming{background:linear-gradient(135deg,rgba(167,139,250,.48),rgba(91,61,157,.42))!important;border-color:rgba(211,194,255,.58)!important;color:#fff!important}
