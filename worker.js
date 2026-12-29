@@ -53,7 +53,7 @@ async function publicSettings(env){await initDB(env);const row=await env.DB.prep
 async function publicHome(env){
  await initDB(env);await migrateLegacy(env);
  const [postsResult,settingsRow,categoriesRow]=await Promise.all([
-  env.DB.prepare("SELECT p.slug,p.title,p.published,p.updated,p.categories,p.description,p.thumbnail,p.pinned,p.upcoming,COALESCE(v.views,0) AS views FROM posts p LEFT JOIN post_views v ON v.slug=p.slug WHERE p.status='published' ORDER BY p.pinned DESC,p.published DESC").all(),
+  env.DB.prepare("SELECT p.slug,p.title,p.published,p.updated,p.categories,p.description,p.thumbnail,p.pinned,p.upcoming,COALESCE(v.views,0) AS views FROM posts p LEFT JOIN post_views v ON v.slug=p.slug WHERE p.status='published' ORDER BY p.pinned DESC,p.published DESC,p.slug ASC").all(),
   env.DB.prepare("SELECT value FROM site_settings WHERE key='site_config'").first(),
   env.DB.prepare("SELECT value FROM site_settings WHERE key='site_categories'").first()
  ]);
@@ -63,7 +63,7 @@ async function publicHome(env){
  for(const p of postsResult.results||[]){try{const cats=JSON.parse(p.categories||"[]");if(Array.isArray(cats))all.push(...cats)}catch{}}
  const seen=new Set(),categories=all.map(x=>String(x||"").trim().replace(/\\s+/g," ")).filter(x=>{const k=x.toLowerCase();if(!x||x.length>50||seen.has(k))return false;seen.add(k);return true}).sort((a,b)=>{const ai=defaults.findIndex(x=>x.toLowerCase()===a.toLowerCase()),bi=defaults.findIndex(x=>x.toLowerCase()===b.toLowerCase());if(ai>=0||bi>=0)return ai<0?1:bi<0?-1:ai-bi;return a.localeCompare(b)});
  const posts=(postsResult.results||[]).map(p=>({...p,categories:JSON.parse(p.categories||"[]"),views:Number(p.views||0)}));
- return json({posts,categories,settings},200,{"cache-control":"public, max-age=60"});
+ return json({posts,categories,settings},200,{"cache-control":"no-store"});
 }
 function xmlEscape(value){return String(value??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&apos;")}
 async function sitemap(env,req){
