@@ -168,3 +168,9 @@ img,video,iframe,embed,object,canvas,svg{max-width:100%}
 .poster-status{background:rgba(24,16,39,.58)!important;color:#fff!important;border:1px solid rgba(255,255,255,.38)!important;box-shadow:0 5px 16px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.3)!important;backdrop-filter:blur(14px) saturate(160%)!important;-webkit-backdrop-filter:blur(14px) saturate(160%)!important}
 .poster-pinned{background:linear-gradient(135deg,rgba(246,199,107,.42),rgba(112,78,35,.38))!important;border-color:rgba(255,226,160,.58)!important;color:#fff5d8!important}
 .poster-upcoming{background:linear-gradient(135deg,rgba(167,139,250,.48),rgba(91,61,157,.42))!important;border-color:rgba(211,194,255,.58)!important;color:#fff!important}
+
+
+/* Side-by-side About and second movie server actions */
+.about-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.second-server-cta{min-width:0}
+@media(max-width:420px){.about-actions{gap:9px}.about-cta{gap:12px;padding:9px 11px}.second-server-cta{font-size:10px}}
