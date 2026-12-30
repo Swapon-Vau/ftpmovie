@@ -114,3 +114,45 @@ homeDataPromise.then(data=>{movies=Array.isArray(data.posts)?data.posts:[];rende
   if(s.footerText){const n=document.querySelector('.footer-bottom > span:last-child');if(n)n.textContent=s.footerText;}
  }).catch(()=>{});
 })();;
+
+
+/* FtpMovie Facebook community popup — once per browser every 24 hours. */
+(function(){
+ const KEY='ftpmovie_community_popup_last_seen_v1';
+ const WAIT=24*60*60*1000;
+ try{
+  const last=Number(localStorage.getItem(KEY)||0);
+  if(last&&Date.now()-last<WAIT)return;
+ }catch(_){/* Continue without persistence if storage is unavailable. */}
+ const show=()=>{
+  if(document.getElementById('ftpCommunityPopup'))return;
+  const style=document.createElement('style');
+  style.textContent=`
+   #ftpCommunityPopup{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(5,3,10,.78);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);animation:ftpPopFade .25s ease}
+   #ftpCommunityPopup .ftp-community-card{position:relative;width:min(100%,440px);padding:42px 26px 27px;text-align:center;overflow:hidden;border:1px solid rgba(226,205,255,.24);border-radius:26px;background:radial-gradient(ellipse at 10% 0%,rgba(167,139,250,.2),transparent 48%),radial-gradient(ellipse at 100% 100%,rgba(244,114,182,.15),transparent 48%),linear-gradient(145deg,#211631,#130e20 72%);box-shadow:0 30px 90px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.13);color:#fff;font-family:Outfit,'Hind Siliguri',sans-serif}
+   #ftpCommunityPopup .ftp-community-card:before{content:'';position:absolute;top:0;left:12%;right:12%;height:3px;border-radius:0 0 8px 8px;background:linear-gradient(90deg,#8b6be8,#ed6bb5,#f6c76b)}
+   #ftpCommunityPopup .ftp-community-close{position:absolute;top:13px;right:14px;width:37px;height:37px;border:1px solid rgba(255,255,255,.13);border-radius:50%;background:rgba(255,255,255,.07);color:#d9cde8;font-size:25px;line-height:1;cursor:pointer}
+   #ftpCommunityPopup .ftp-community-logo{margin:2px 0 9px;font-size:clamp(31px,8vw,43px);font-weight:800;letter-spacing:-1.8px;line-height:1.2}
+   #ftpCommunityPopup .ftp-community-logo span{color:#f07ab9}
+   #ftpCommunityPopup .ftp-community-sub{margin:0 auto 24px;max-width:340px;color:#bdb1cd;font-size:14px;line-height:1.6}
+   #ftpCommunityPopup .ftp-community-heading{margin:0 0 19px;font-size:clamp(20px,5vw,25px);font-weight:800;letter-spacing:-.5px}
+   #ftpCommunityPopup .ftp-community-join{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:62px;padding:13px 17px;border:1px solid rgba(255,255,255,.2);border-radius:15px;background:linear-gradient(110deg,#4267b2,#1877f2);box-shadow:0 12px 28px rgba(24,119,242,.25),inset 0 1px 0 rgba(255,255,255,.22);color:#fff;text-decoration:none;font-size:clamp(15px,4vw,18px);font-weight:800;transition:transform .2s,filter .2s}
+   #ftpCommunityPopup .ftp-community-join:hover{transform:translateY(-2px);filter:brightness(1.08)}
+   #ftpCommunityPopup .ftp-community-join svg{width:25px;height:25px;flex:0 0 auto;fill:currentColor}
+   #ftpCommunityPopup .ftp-community-note{margin:18px 0 0;color:#9d91ad;font-size:12px;line-height:1.5}
+   @keyframes ftpPopFade{from{opacity:0}to{opacity:1}}
+   @media(max-width:480px){#ftpCommunityPopup{padding:15px}#ftpCommunityPopup .ftp-community-card{padding:45px 19px 24px;border-radius:22px}#ftpCommunityPopup .ftp-community-sub{font-size:13px;margin-bottom:21px}#ftpCommunityPopup .ftp-community-join{min-height:58px}}
+   @media(prefers-reduced-motion:reduce){#ftpCommunityPopup{animation:none}#ftpCommunityPopup .ftp-community-join{transition:none}}
+  `;
+  const overlay=document.createElement('div');overlay.id='ftpCommunityPopup';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Join the FtpMovie Facebook group');
+  const card=document.createElement('div');card.className='ftp-community-card';
+  card.innerHTML='<button class="ftp-community-close" type="button" aria-label="Close popup">×</button><div class="ftp-community-logo">Ftp<span>Movie</span></div><p class="ftp-community-sub">Movies, reviews and entertainment — all in one place.</p><h2 class="ftp-community-heading">Stay Connected With FtpMovie</h2><a class="ftp-community-join" href="https://www.facebook.com/share/g/1EqMxRM1L5/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.413c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.236 2.686.236v2.97h-1.513c-1.49 0-1.956.93-1.956 1.885v2.266h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z"/></svg><span>Join Our Facebook Group</span></a><p class="ftp-community-note">Latest movie updates and community discussions — join us on Facebook.</p>';
+  const close=()=>{try{localStorage.setItem(KEY,String(Date.now()))}catch(_){}overlay.remove();style.remove();document.removeEventListener('keydown',keyHandler)};
+  const keyHandler=e=>{if(e.key==='Escape')close()};
+  card.querySelector('.ftp-community-close').addEventListener('click',close);
+  overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
+  overlay.append(card);document.head.append(style);document.body.append(overlay);document.addEventListener('keydown',keyHandler);
+  card.querySelector('.ftp-community-close').focus();
+ };
+ window.setTimeout(show,1100);
+})();
